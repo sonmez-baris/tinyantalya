@@ -49,15 +49,15 @@ if (!isMainThread) {
       parentPort!.postMessage({ x, y, kind: t });
       return;
     }
-    const high = writeFile(`${OUT}/heights/${x}_${y}.bin`, packed(t.high));
+    const high = keep(`${OUT}/heights/${x}_${y}.bin`, packed(t.high)), save = async (f: string, picture: { toBuffer(): Promise<Buffer> } | null) => picture ? keep(`${OUT}/${f}`, await picture.toBuffer()) : rm(`${OUT}/${f}`, { force: true });
     if (heights) { await high; parentPort!.postMessage({ x, y, kind: "#" }); return; }
     const webp = { quality: !t.hasFront ? 74 : busy ? 88 : 80, smartSubsample: true, effort: 4 };   // open sea needs less
     await Promise.all([
       high,
-      sharp(t.rgb, { raw: { ...raw, channels: 3 } }).webp(webp).toFile(`${OUT}/day/0/${x}_${y}.webp`),
-      t.hasLight ? sharp(t.night, { raw: { ...raw, channels: 3 } }).webp({ ...webp, quality: 70 }).toFile(`${OUT}/night/0/${x}_${y}.webp`) : rm(`${OUT}/night/0/${x}_${y}.webp`, { force: true }),
-      t.stream ? sharp(t.stream, { raw: { width: TILE / 2, height: TILE, channels: 3 } }).png({ compressionLevel: 9 }).toFile(`${OUT}/streams/${x}_${y}.png`) : rm(`${OUT}/streams/${x}_${y}.png`, { force: true }),
-      t.hasFront && busy ? sharp(t.front, { raw: { ...raw, channels: 4 } }).webp({ ...webp, alphaQuality: 100 }).toFile(`${OUT}/front/${x}_${y}.webp`) : rm(`${OUT}/front/${x}_${y}.webp`, { force: true }),
+      save(`day/0/${x}_${y}.webp`, sharp(t.rgb, { raw: { ...raw, channels: 3 } }).webp(webp)),
+      save(`night/0/${x}_${y}.webp`, t.hasLight ? sharp(t.night, { raw: { ...raw, channels: 3 } }).webp({ ...webp, quality: 70 }) : null),
+      save(`streams/${x}_${y}.png`, t.stream ? sharp(t.stream, { raw: { width: TILE / 2, height: TILE, channels: 3 } }).png({ compressionLevel: 9 }) : null),
+      save(`front/${x}_${y}.webp`, t.hasFront && busy ? sharp(t.front, { raw: { ...raw, channels: 4 } }).webp({ ...webp, alphaQuality: 100 }) : null),
     ]);
     parentPort!.postMessage({ x, y, kind: "#", front: t.hasFront && busy, light: t.hasLight, stream: !!t.stream });
   });

@@ -5,6 +5,7 @@ import type { Dogfight } from "./dogfight.ts";
 import { type JetId, JETS } from "./hardstand.ts";
 import { radar } from "./radar.ts";
 import { circuitPlan } from "./circuit.ts";
+import { Ahead } from "./ahead.ts";
 import { setupBoard } from "./board.ts";
 import { bitmap, mapFile, type MapData, type Place } from "./data.ts";
 import { Falls } from "./falls.ts";
@@ -56,7 +57,8 @@ async function start() {
   const day = new TileLayer(map, (l, k) => { const c = kindAt(map.day[l], l, k); return c === "." ? null : `day/${l}/${c === "~" ? "sea" : k}.webp`; }, touch);
   const front = new TileLayer(map, (l, k) => l === 0 && fronts.has(k) ? `front/${k}.webp` : null, touch);
   const lights = new TileLayer(map, (l, k) => (kindAt(map.night[l], l, k) === "#" ? `night/${l}/${k}.webp` : null), touch, "add");
-  const clouds = new Clouds(map);
+  const clouds = new Clouds(map), ahead = new Ahead();
+  let looked: [Area, number] | null = null;   // what is on the screen, and at which level
   const lit = new Container(), shining = new Container();   // everything the night darkens, and what the wheel adds to its lights
   lit.addChild(day.view);
   const air = new Container();   // the plane, while someone flies it
@@ -252,6 +254,7 @@ async function start() {
   addEventListener("pointerdown", e => { if (unfolded() && !(e.target as Element).closest("#menu, #tools, .side")) { side(null); menu(false); } }, true);
   $("in").onclick = () => zoomStep(1.6); $("out").onclick = () => zoomStep(1 / 1.6); $("home").onclick = home;
   $("night").onclick = () => setNight(!dark); $("pins").onclick = () => pins(!!$("marks").hidden); $("info").onclick = () => side($("about").hidden ? "about" : null); $("set").onclick = () => side($("settings").hidden ? "settings" : null); $("setClose").onclick = () => { side(null); $("set").focus(); }; $("play").onclick = () => side($("games").hidden ? "games" : null); $("gamesClose").onclick = () => { side(null); $("play").focus(); };
+  $("night").addEventListener("pointerenter", () => { if (!dark && looked) ahead.want(lights.ahead(...looked, false)); });   // about to be wanted
   $("cardClose").onclick = () => { $("card").hidden = true; };
   $("fly").onclick = () => { side(null); void takeOff(); }; $("land").onclick = land;
   $("race").onclick = () => { side(null); if (!racing) void toRace(); }; $("quit").onclick = $("boardClose").onclick = quit; $("begin").onclick = begin; $("toRoutes").onclick = toBoard; $("again").onclick = () => race?.start(); $("sound").onclick = $("duelSound").onclick = () => apply({ sound: !settings.sound });
@@ -374,7 +377,7 @@ async function start() {
   };
 
   // ---- every frame --------------------------------------------------------------------------------------
-  let before = performance.now(), saved = 0, paused = false;   // paused: the fight stands still while one looks at the planes
+  let before = performance.now(), saved = 0, moved = 0, paused = false;   // moved: when the picture last changed; paused: the fight stands still while one looks at the planes
   const frame = (now: number) => {
     requestAnimationFrame(frame);
     const dt = Math.min(0.05, (now - before) / 1000); before = now;
@@ -425,6 +428,9 @@ async function start() {
     if (scene) scene.life.traffic.visible = scene.life.water.visible = lively;
     const hw = innerWidth / 2 / view.s, hh = innerHeight / 2 / view.s, m = 120 / view.s;
     const area: Area = { x0: view.x - hw - m, y0: view.y - hh - m, x1: view.x + hw + m, y1: view.y + hh + m }, drifting = !calm.matches && clouds.near(area), turning = !calm.matches && !!scene?.wheel.near(area, density);
+    looked = [area, level];
+    if (dirty) { moved = now; ahead.want([]); }
+    else if (moved && now - moved > 350 && !airborne && !racing && !fighting) { moved = 0; const more = !coarse(); ahead.want([...day.ahead(area, level, more), ...(night > 0 ? lights.ahead(area, level, more) : []), ...(level ? [] : front.ahead(area, 0, more))]); }
     if (!dirty && !(lively && scene) && !drifting && !turning) return;
     const changed = dirty;
     if (dirty) {
