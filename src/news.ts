@@ -1,5 +1,6 @@
 /** What is new for a visitor, newest first. A page still open when a version comes out shows the lines added since it was loaded (src/update.ts): keep the old ones, they are counted. */
 export const NEWS: { tr: string; en: string }[] = [
+  { tr: "266. Sokak'taki eksik apartmanlar haritada.", en: "The missing blocks of flats on 266. Sokak are on the map." },
   { tr: "Arabalar artık kırmızı ışıkta duruyor ve kavşakta sıraya giriyor.", en: "Cars now stop at red lights and queue at junctions." },
   { tr: "Harita çok daha çabuk açılıyor, telefonu daha az yoruyor.", en: "The map opens much sooner, and is lighter on phones." },
   { tr: "İt dalaşı ve uçuştaki hatalar giderildi; başka sekmeye geçince ses susuyor.", en: "Dogfights and flights are mended, and fall silent when you turn to another tab." },
