@@ -1,5 +1,6 @@
 /** What is new for a visitor, newest first. A page still open when a version comes out shows the lines added since it was loaded (src/update.ts): keep the old ones, they are counted. */
 export const NEWS: { tr: string; en: string }[] = [
+  { tr: "Yarış arabaları gerçeklerine benzedi: Togg T10X, T10F, Clio ve Egea. Motor sesleri de yumuşadı.", en: "The race cars look like the real ones now: Togg T10X, T10F, Clio and Egea. Their engines are softer, too." },
   { tr: "Bilgisayarı zorlanan ziyaretçilerde kenar bulanıklığı kendiliğinden kapanıyor.", en: "On computers that struggle with it, the blur at the edges turns itself off." },
   { tr: "Gece yakınlaşıp uzaklaşırken ışıklar artık sönmüyor; çevredeki kareler önceden hazırlanıyor.", en: "At night the lights no longer go out while you zoom, and what lies next to the screen is ready sooner." },
   { tr: "266. Sokak'taki eksik apartmanlar haritada.", en: "The missing blocks of flats on 266. Sokak are on the map." },
