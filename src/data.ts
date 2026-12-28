@@ -1,3 +1,5 @@
+import { LONG, partOf, type Versions } from "./parts.ts";
+
 /** `zoom`: how close to fly in, for places too big for the usual distance. */
 export interface Place { name: string; kind: string; x: number; y: number; text?: string; zoom?: number }
 export interface MapData {
@@ -14,9 +16,14 @@ export interface MapData {
   streams: string[]; sheets: Record<"cars" | "tram" | "boats", { cell: number; models: number }>;
   marks: Place[]; places: Place[];
 }
-declare const __MAP__: { tiles: string; rest: string };   // which drawing of the map the site was published with (vite.config.ts)
-/** The address of one of the map's files: in public/ while developing, in a bucket of their own once published. There a file is kept for a day by browsers, so a new drawing gets new addresses; the tiles, which are nearly all of it, only when one of them changed. */
-export const mapFile = (path: string) => (import.meta.env.DEV ? `./data/${path}` : `https://map.tinyantalya.com/${path}?v=${/^(day|night|front|waves|heights)\//.test(path) ? __MAP__.tiles : __MAP__.rest}`);
+declare const __MAP__: Versions;
+const DRAWN = __MAP__;   // which drawing of the map the site was published with (vite.config.ts)
+/** The address of one of the map's files: in public/ while developing, in a bucket of their own once published. There a file is kept for a month, so whatever is drawn anew gets a new address. */
+export const mapFile = (path: string) => {
+  if (import.meta.env.DEV) return `./data/${path}`;
+  const part = partOf(path);
+  return `https://map.tinyantalya.com/${path}?v=${part ? DRAWN[part.layer].slice(part.at * LONG, (part.at + 1) * LONG) : DRAWN.rest}`;
+};
 export async function bitmap(url: string, signal?: AbortSignal): Promise<ImageBitmap> {
   const res = await fetch(url, { signal });
   if (!res.ok) throw new Error(`${url}: ${res.status}`);
