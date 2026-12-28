@@ -1,0 +1,12 @@
+/** What is new for a visitor, newest first. A page still open when a version comes out shows the lines added since it was loaded (src/update.ts): keep the old ones, they are counted. */
+export const NEWS: { tr: string; en: string }[] = [
+  { tr: "Arabalar artık kırmızı ışıkta duruyor ve kavşakta sıraya giriyor.", en: "Cars now stop at red lights and queue at junctions." },
+  { tr: "Harita çok daha çabuk açılıyor, telefonu daha az yoruyor.", en: "The map opens much sooner, and is lighter on phones." },
+  { tr: "İt dalaşı ve uçuştaki hatalar giderildi; başka sekmeye geçince ses susuyor.", en: "Dogfights and flights are mended, and fall silent when you turn to another tab." },
+  { tr: "Telefonda harita daha geniş: araçlar arama kutusunun yanındaki düğmede.", en: "More room for the map on phones: the tools are behind the button beside the search box." },
+  { tr: "İt dalaşında artık önce uçağını seçiyorsun; rakip sen başlayınca geliyor.", en: "In a dogfight you now choose your plane first; the rival comes when you say so." },
+  { tr: "Füzeler akıllandı: hedefin önünü kesiyor, kaçırınca dönüp bir kez daha deniyor.", en: "Smarter missiles: they cut their prey off, and come round once more if they miss." },
+  { tr: "Harita %50 daha fazla uzaklaşıyor: şehir merkezi tek ekranda.", en: "The map zooms out half as far again: the middle of the city on one screen." },
+  { tr: "Güllük ve Işıklar caddeleri baştan sona, dükkânları ve ağaçlarıyla.", en: "Güllük and Işıklar avenues from end to end, with their shops and trees." },
+  { tr: "Ana yollarda üç kat trafik.", en: "Three times the traffic on the main roads." },
+];

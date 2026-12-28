@@ -1,0 +1,33 @@
+{
+  "name": "tinyantalya",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "fetch": "node pipeline/fetch.ts",
+    "render": "node pipeline/render.ts",
+    "waves": "node pipeline/waves.ts",
+    "falls": "node pipeline/falls.ts",
+    "wheel": "node pipeline/wheel.ts",
+    "heights": "node pipeline/render.ts heights",
+    "race": "node pipeline/race.ts",
+    "banners": "node pipeline/banners.ts",
+    "map": "npm run fetch && npm run render && npm run waves && npm run falls && npm run wheel && npm run race",
+    "dev": "vite",
+    "check": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "deploy": "tsc --noEmit && cf deploy"
+  },
+  "dependencies": {
+    "pixi.js": "^8.24.0"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.2.3",
+    "@duckdb/node-api": "^2.0.1-r.2",
+    "@types/node": "^26.6.12",
+    "cf": "^1.4.0",
+    "sharp": "^0.35.6",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}
