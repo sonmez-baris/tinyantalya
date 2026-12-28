@@ -15,6 +15,7 @@ import { type CarId, CARS } from "./garage.ts";
 import { type PlaneId, PLANES } from "./hangar.ts";
 import { clock, kindOf, type Lang, nameOf, say, speak, textOf } from "./lang.ts";
 import { loadRoutes } from "./lanes.ts";
+import { Pace } from "./pace.ts";
 import { Life } from "./life.ts";
 import type { Race } from "./race.ts";
 import { Relief } from "./relief.ts";
@@ -35,11 +36,11 @@ const DRIVEN = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "w", 
 const TRICKS: Record<string, Trick> = { q: "left", e: "right", " ": "loop" };   // by their keys
 const FIRST = [21504, 6218];   // the zero point of the first drawing: positions in links are measured as if it were still there
 
-/** What was chosen in the settings, kept from one visit to the next. */
-interface Settings { mini: boolean; tilt: boolean; crash: boolean; sound: boolean; lang: Lang; plane: PlaneId; colour: number | null; car: CarId; paint: number | null; route: RouteId; jet: JetId; livery: number | null }
+/** What was chosen in the settings, kept from one visit to the next. `judged`: whether this computer keeps up with the blur has been found out, or the blur was chosen by hand. */
+interface Settings { mini: boolean; tilt: boolean; judged: boolean; crash: boolean; sound: boolean; lang: Lang; plane: PlaneId; colour: number | null; car: CarId; paint: number | null; route: RouteId; jet: JetId; livery: number | null }
 const STORE = "tinyantalya";
 function remembered(): Settings {
-  const plain: Settings = { mini: true, tilt: true, crash: true, sound: true, lang: "tr", plane: "seaplane", colour: null, car: "t10x", paint: null, route: "campus", jet: "kaan", livery: null };
+  const plain: Settings = { mini: true, tilt: true, judged: false, crash: true, sound: true, lang: "tr", plane: "seaplane", colour: null, car: "t10x", paint: null, route: "campus", jet: "kaan", livery: null };
   try { const s = { ...plain, ...JSON.parse(localStorage.getItem(STORE) ?? "{}") as Partial<Settings> }; if (!known(PLANES, { id: s.plane, colour: s.colour })) Object.assign(s, { plane: plain.plane, colour: null }); if (!known(CARS, { id: s.car, colour: s.paint })) Object.assign(s, { car: plain.car, paint: null }); if (!known(JETS, { id: s.jet, colour: s.livery })) Object.assign(s, { jet: plain.jet, livery: null }); if (!ROUTE_IDS.includes(s.route)) s.route = plain.route; return s; } catch { return plain; }   // a browser may forbid storage
 }
 
@@ -239,7 +240,7 @@ async function start() {
     if (document.documentElement.lang !== settings.lang) { speak(settings.lang); names(); board.fill(); }
     touch();
   };
-  $("settings").addEventListener("change", e => { const { name, value } = e.target as HTMLInputElement; apply(name === "lang" ? { lang: value as Lang } : { [name]: value === "on" }); });
+  $("settings").addEventListener("change", e => { const { name, value } = e.target as HTMLInputElement; apply(name === "lang" ? { lang: value as Lang } : { [name]: value === "on", ...(name === "tilt" && { judged: true }) }); });
   const flown = () => ({ id: settings.plane, colour: settings.colour }), driven = () => ({ id: settings.car, colour: settings.paint }), armed = () => ({ id: settings.jet, colour: settings.livery });
   const hangar = setupChooser("hangar", PLANES, flown, p => { apply({ plane: p.id, colour: p.colour }); hangar.fill(); void flight?.then(f => f.wear(p), () => {}); }, (id, colour, wide, high) => plane?.portrait(id, colour, wide, high, app.renderer));
   const board = setupBoard(route => { apply({ route }); toBoard(); });
@@ -288,7 +289,7 @@ async function start() {
     else if (e.key === "c" && (airborne || fighting || (racing && !board.open))) (racing ? garage : fighting ? jets : hangar).next();
     else if (racing && key === "t") toBoard();
     else if ((racing || airborne || fighting) && key === "v") apply({ sound: !settings.sound });
-    else if (e.key === "h") home(); else if (e.key === "n") setNight(!dark); else if (e.key === "d") apply({ tilt: !settings.tilt }); else if (e.key === "m") apply({ mini: !settings.mini }); else if (e.key === "p") pins(!!$("marks").hidden);
+    else if (e.key === "h") home(); else if (e.key === "n") setNight(!dark); else if (e.key === "d") apply({ tilt: !settings.tilt, judged: true }); else if (e.key === "m") apply({ mini: !settings.mini }); else if (e.key === "p") pins(!!$("marks").hidden);
     else if (e.key === "/") { e.preventDefault(); $("q").focus(); } else if (e.key === "Escape") { for (const c of [hangar, garage, jets]) if (c.open) { c.show(false); return; } if (airborne) land(); if (racing) quit(); if (fighting) leave(); $("card").hidden = true; side(null); menu(false); }
   });
   addEventListener("keyup", e => { held.delete(e.key); held.delete(e.key.toLowerCase()); });
@@ -377,10 +378,12 @@ async function start() {
   };
 
   // ---- every frame --------------------------------------------------------------------------------------
-  let before = performance.now(), saved = 0, moved = 0, paused = false;   // moved: when the picture last changed; paused: the fight stands still while one looks at the planes
+  let before = performance.now(), saved = 0, moved = 0, whole = false, drawn = false, paused = false;   // whole: nothing on the screen is still on its way; drawn: so was the last frame; moved: when the picture last changed; paused: the fight stands still while one looks at the planes
+  let pace: Pace | null = null;   // once the site has settled, until it is known whether to do without the blur
+  moving.then(() => setTimeout(() => { if (!settings.judged) pace = new Pace(); }, 5000), () => {});
   const frame = (now: number) => {
     requestAnimationFrame(frame);
-    const dt = Math.min(0.05, (now - before) / 1000); before = now;
+    const took = now - before, dt = Math.min(0.05, took / 1000); before = now;
     if (goal) {
       const k = 1 - Math.exp(-dt * 7), close = Math.abs(goal.s / view.s - 1) < 0.002 && Math.hypot(goal.x - view.x, goal.y - view.y) * view.s < 0.5;
       view.s *= (goal.s / view.s) ** k; view.x += (goal.x - view.x) * k; view.y += (goal.y - view.y) * k;
@@ -420,7 +423,7 @@ async function start() {
       clamp(view); dirty = true;
     }
     if (night !== Number(dark)) { night = calm.matches ? Number(dark) : dark ? Math.min(1, night + dt * 1.4) : Math.max(0, night - dt * 1.4); dirty = true; }
-    const tilt = settings.tilt && !race && !duel;   // a driver or a fighter has to see what comes
+    const tilt = settings.tilt && !pace?.trying && !race && !duel;   // a driver or a fighter has to see what comes
     if (blur !== Number(tilt)) { blur = calm.matches ? Number(tilt) : tilt ? Math.min(1, blur + dt * 4) : Math.max(0, blur - dt * 4); dirty = true; }
 
     const density = view.s * app.renderer.resolution, level = Math.max(0, Math.min(map.levels - 1, Math.floor(-Math.log2(density))));
@@ -431,11 +434,11 @@ async function start() {
     looked = [area, level];
     if (dirty) { moved = now; ahead.want([]); }
     else if (moved && now - moved > 350 && !airborne && !racing && !fighting) { moved = 0; const more = !coarse(); ahead.want([...day.ahead(area, level, more), ...(night > 0 ? lights.ahead(area, level, more) : []), ...(level ? [] : front.ahead(area, 0, more))]); }
-    if (!dirty && !(lively && scene) && !drifting && !turning) return;
+    if (!dirty && !(lively && scene) && !drifting && !turning) { drawn = false; return; }
     const changed = dirty;
     if (dirty) {
       dirty = false;
-      if (day.update(area, level, density >= 1, true)) arrived();
+      if (whole = day.update(area, level, density >= 1, true)) arrived();
       if (scene) for (const l of [front, scene.smoothed]) if (lively) l.update(area, 0, density >= 1, false); else l.hide();
       if (night > 0) lights.update(area, level, density >= 1, false); else lights.hide();
       lights.view.alpha = night;
@@ -463,6 +466,9 @@ async function start() {
     duel?.draw(view.s, app.renderer.resolution, NIGHT.map(t => 1 + (t / 255 - 1) * night), app.renderer);
     plane?.craft.draw(view.s, app.renderer.resolution, NIGHT.map(t => 1 + (t / 255 - 1) * night), app.renderer);
     app.render();
+    if (settings.judged || !settings.tilt) pace = null;
+    else if (pace && drawn && whole && !race && !duel && blur === Number(tilt)) { const without = pace.add(took); if (without !== null) { pace = null; if (without) apply({ tilt: false, judged: true }); } }
+    drawn = true;
     if (now - saved > 500 && !goal && !glide) { saved = now; const h = `#${Math.round(view.x - map.zero[0] + FIRST[0])},${Math.round(view.y - map.zero[1] + FIRST[1])},${view.s.toFixed(3)}`; if (location.hash !== h) history.replaceState(null, "", h); }
   };
   requestAnimationFrame(frame);
