@@ -42,6 +42,7 @@
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11.5 12 4.5l8 7M6.5 9.5V19.5h11V9.5"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></symbol>
   <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 8h8.500M17.500 8H20M4 16h2.500M11.500 16H20"/><circle cx="15" cy="8" r="2.500"/><circle cx="9" cy="16" r="2.500"/></symbol>
+  <symbol id="i-tilt" viewBox="0 0 24 24"><path d="M4 9.500h16M4 14.500h16M5.500 5h.01M9.830 5h.01M14.170 5h.01M18.500 5h.01M5.500 19h.01M9.830 19h.01M14.170 19h.01M18.500 19h.01"/></symbol>
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></symbol>
   <symbol id="i-caret" viewBox="0 0 24 24"><path d="m6 9.500 6 6 6-6"/></symbol>
   <symbol id="i-own" viewBox="0 0 24 24"><path d="M5 5v5h5M5.500 9.500A7.500 7.500 0 1 1 4.500 13"/></symbol>
@@ -181,6 +182,7 @@
   <hr>
   <button id="pins" type="button" title="Simge yapılar (P)" aria-label="Simge yapılar" aria-pressed="true"><svg><use href="#i-pin"/></svg></button>
   <button id="night" type="button" title="Gece (N)" aria-label="Gece" aria-pressed="false"><svg><use href="#i-moon"/></svg></button>
+  <button id="lens" type="button" title="Tilt-shift (D)" aria-label="Tilt-shift (D)" aria-expanded="false" aria-controls="tilt"><svg><use href="#i-tilt"/></svg></button>
   <button id="set" type="button" title="Ayarlar" aria-label="Ayarlar" aria-expanded="false" aria-controls="settings"><svg><use href="#i-sliders"/></svg></button>
   <button id="info" type="button" title="Hakkında" aria-label="Hakkında" aria-expanded="false"><svg><use href="#i-info"/></svg></button>
   <hr>
@@ -198,10 +200,14 @@
   <button id="race" class="game" type="button" title="Zamana karşı yarış (R)"><img src="/src/banners/race.webp" width="272" height="85" alt="" loading="lazy"><span lang="tr">Yarış</span><span lang="en">Race</span></button>
   <button id="duel" class="game" type="button" title="Savaş uçağıyla it dalaşı (G)"><img src="/src/banners/duel.webp" width="272" height="85" alt="" loading="lazy"><span lang="tr">İt dalaşı</span><span lang="en">Dogfight</span></button>
 </section>
+<section id="tilt" class="panel side settings tilt" hidden aria-labelledby="tiltTitle">
+  <h2 id="tiltTitle" lang="en-GB">Tilt-shift</h2><button id="tiltClose" class="icon-btn" type="button" aria-label="Tilt-shift panelini kapat"><svg><use href="#i-x"/></svg></button>
+  <div class="choice" role="radiogroup" aria-labelledby="tiltTitle"><label><input type="radio" name="tilt" value="on"><span><span lang="tr">Açık</span><span lang="en">On</span></span></label><label><input type="radio" name="tilt" value="off"><span><span lang="tr">Kapalı</span><span lang="en">Off</span></span></label></div>
+  <fieldset><legend><span lang="tr">Yoğunluk</span><span lang="en">Strength</span></legend><label><input id="strength" type="range" min="5" max="100" step="5" aria-label="Tilt-shift yoğunluğu"></label></fieldset>
+</section>
 <section id="settings" class="panel side settings" hidden aria-label="Ayarlar">
   <h2><span lang="tr">Ayarlar</span><span lang="en">Settings</span></h2><button id="setClose" class="icon-btn" type="button" aria-label="Ayarları kapat"><svg><use href="#i-x"/></svg></button>
   <fieldset><legend><span lang="tr">Mini harita</span><span lang="en">Minimap</span></legend><div class="choice"><label><input type="radio" name="mini" value="on"><span><span lang="tr">Açık</span><span lang="en">On</span></span></label><label><input type="radio" name="mini" value="off"><span><span lang="tr">Kapalı</span><span lang="en">Off</span></span></label></div></fieldset>
-  <fieldset><legend lang="en-GB">Tilt-shift</legend><div class="choice"><label><input type="radio" name="tilt" value="on"><span><span lang="tr">Açık</span><span lang="en">On</span></span></label><label><input type="radio" name="tilt" value="off"><span><span lang="tr">Kapalı</span><span lang="en">Off</span></span></label></div></fieldset>
   <fieldset><legend><span lang="tr">Uçak çarpışması</span><span lang="en">Plane crashes</span></legend><div class="choice"><label><input type="radio" name="crash" value="on"><span><span lang="tr">Açık</span><span lang="en">On</span></span></label><label><input type="radio" name="crash" value="off"><span><span lang="tr">Kapalı</span><span lang="en">Off</span></span></label></div></fieldset>
   <fieldset><legend><span lang="tr">Ses</span><span lang="en">Sound</span></legend><div class="choice"><label><input type="radio" name="sound" value="on"><span><span lang="tr">Açık</span><span lang="en">On</span></span></label><label><input type="radio" name="sound" value="off"><span><span lang="tr">Kapalı</span><span lang="en">Off</span></span></label></div></fieldset>
   <fieldset><legend><span lang="tr">Dil</span><span lang="en">Language</span></legend><div class="choice"><label><input type="radio" name="lang" value="tr"><span><span lang="tr-TR">Türkçe</span></span></label><label><input type="radio" name="lang" value="en"><span><span lang="en-GB">English</span></span></label></div></fieldset>
