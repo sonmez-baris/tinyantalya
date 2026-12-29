@@ -1,10 +1,20 @@
 import type { Resort } from "../kundu/resort.ts";
+import { arisPool } from "./aris-pool.ts";
+import { busDepot } from "./bus-depot.ts";
 import { butterflyWorld } from "./butterfly-world.ts";
+import { cornerCafe } from "./corner-cafe.ts";
+import { dokumaMosque } from "./dokuma-mosque.ts";
 import { dokumaPark } from "./dokumapark.ts";
 import { girne } from "./girne.ts";
+import { hababam } from "./hababam.ts";
 import { hotel74 } from "./hotel74.ts";
 import { locomotive } from "./locomotive.ts";
 import { miniatures } from "./miniatures.ts";
+import { ocaklar } from "./ocaklar.ts";
+import { oldAntalya } from "./old-antalya.ts";
 import { ozdilek } from "./ozdilek.ts";
+import { parkHall } from "./park-hall.ts";
+import { toyMuseum } from "./toy-museum.ts";
+import { gardenHouse, yesilcam } from "./yesilcam.ts";
 
-export const dokuma: Resort[] = [butterflyWorld, dokumaPark, locomotive, hotel74, miniatures, ozdilek, girne];
+export const dokuma: Resort[] = [butterflyWorld, dokumaPark, locomotive, hotel74, miniatures, ozdilek, girne, hababam, oldAntalya, toyMuseum, yesilcam, gardenHouse, parkHall, dokumaMosque, cornerCafe, arisPool, busDepot, ocaklar];

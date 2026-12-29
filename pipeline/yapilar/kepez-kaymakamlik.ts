@@ -11,7 +11,7 @@ import { C, type Prism, Roof, Wall } from "../shapes.ts";
 import { wide as breadth } from "../signs.ts";
 
 const STONE = 0xe6d8c0, PALE = 0xf2ebdc, TAN = 0xc9ac88, GLASS = 0x2f5752, ROOF = 0xbcb0a6, IRON = 0x33383c, RED = 0xd23a2a;
-const zone = ccw([[-3907, 2352], [-3772, 2367], [-3776, 2420], [-3793, 2482], [-3905, 2469]]);
+const zone = ccw([[-3888, 2354], [-3772, 2367], [-3776, 2420], [-3793, 2482], [-3905, 2469], [-3906, 2376], [-3900, 2372], [-3898, 2362]]);
 /** The two courts the wings stand round. */
 const COURTS: P[][] = [ccw([[-3868, 2425], [-3851, 2426], [-3852, 2443], [-3869, 2442]]), ccw([[-3838, 2429], [-3820, 2431], [-3822, 2448], [-3839, 2446]])];
 /** The building, strip by strip. */
@@ -31,7 +31,7 @@ export const kepezKaymakamlik: Resort = {
     { l: [[-3790.5, 2414], [-3793, 2470]], full: 0.45 }, { l: [[-3880, 2474], [-3802, 2478]], full: 0.6 },
   ],
   palms: [[-3846, 2372], [-3828, 2373]],
-  lamps: [[[-3860, 2378], [-3858, 2411]], [[-3822, 2380], [-3820, 2412]], [[-3900, 2360], [-3790, 2372]]],
+  lamps: [[[-3860, 2378], [-3858, 2411]], [[-3822, 2380], [-3820, 2412]], [[-3884, 2361], [-3790, 2372]]],
   tree: (x, y, r, k) => ((x > -3888 && x < -3797 && y > 2380 && y < 2468) || (x > -3861 && x < -3820 && y > 2368) || y < 2362 ? null : x > -3805 && y < 2402 ? (k < 0.5 ? "pine" : "leaf") : r < 1.2 ? "bush" : k < 0.25 ? "cypress" : "leaf"),
 
   ground({ paint, way, ring }) {
@@ -136,7 +136,7 @@ export const kepezKaymakamlik: Resort = {
     for (const [x, y, l, w] of [[-3808.5, 2383.5, 6, 9], [-3787, 2392, 8, 5]]) { const z = heightAt(x, y); for (const e of [-1, 1]) for (const f of [-1, 1]) rod([x + e * (l / 2 - 0.4), y + f * (w / 2 - 0.4)], z, [x + e * (l / 2 - 0.4), y + f * (w / 2 - 0.4)], z + 2.8, 0.15, 0x6b4a34); box(x, y, [1, 0.15], l, w, z + 2.8, z + 3.1, { roof: Roof.HIP, slope: 0.4, wc: 0x6b4a34, rc: 0x7a5440 }); }
     { const z = heightAt(-3849, 2360); box(-3849, 2360, [1, 0.12], 4, 3.4, z - 0.5, z + 3, { wall: Wall.GLASS, wc: 0x6f8f9a, rc: PALE, floor: 3 }); box(-3849, 2360, [1, 0.12], 5, 4.4, z + 3, z + 3.3, flat(PALE, TAN)); }
     // ---- the fence along the boulevard and Şelale Caddesi: white wall, white posts, black iron between them; gates by the middle
-    for (const l of [[[-3904, 2353], [-3845, 2359]], [[-3833, 2360], [-3774, 2367], [-3778, 2420]]] as P[][]) walk(l, 4, 0, (x, y, dx, dy) => {
+    for (const l of [[[-3886, 2354.6], [-3845, 2359]], [[-3833, 2360], [-3774, 2367], [-3778, 2420]]] as P[][]) walk(l, 4, 0, (x, y, dx, dy) => {
       const z = heightAt(x, y), u: P = [dx, dy];
       box(x + dx * 2, y + dy * 2, u, 4, 0.4, z - 0.5, z + 0.7, flat(PALE)); box(x, y, u, 0.6, 0.6, z, z + 2.4, flat(0xf6f4ee));
       for (let t = 0.6; t < 4; t += 0.55) rod([x + dx * t, y + dy * t], z + 0.7, [x + dx * t, y + dy * t], z + 2, 0.045, IRON);

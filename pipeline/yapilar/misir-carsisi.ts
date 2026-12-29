@@ -14,7 +14,7 @@ const O: P = [-798.6, 3416.8], U: P = [0.825, 0.566], V: P = [0.566, -0.825];
 const at = (u: number, v: number): P => [O[0] + U[0] * u + V[0] * v, O[1] + U[1] * u + V[1] * v];
 const R = (u0: number, u1: number, v0: number, v1: number): P[] => ccw([at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)]);
 
-const ZONE = ccw([[-832, 3399.5], [-794, 3456.5], [-779, 3483], [-770.5, 3488], [-749, 3459.5], [-732, 3466], [-728, 3452], [-712.5, 3433], [-704.5, 3422], [-716, 3410], [-769, 3373], [-792, 3348], [-797, 3345]]);
+const ZONE = ccw([[-834, 3401], [-796, 3457], [-783, 3478], [-772, 3496], [-770.2, 3488.8], [-748.6, 3460.2], [-732, 3466], [-728, 3452], [-712.5, 3433], [-704.5, 3422], [-716, 3410], [-769, 3373], [-792, 3348], [-797, 3345]]);
 const STONE = 0xdcbf97, FRAME = 0xe8d4b0, DEEP = 0xb99a72, TILE = 0x825c55, HOOD = 0x9a4034, PANE = 0x2e3d4a, EAVE = 0x8c4a3a;
 
 /** A wall that one sees: its direction, a point t metres along it and `o` out from it, panels and arched openings against it. */

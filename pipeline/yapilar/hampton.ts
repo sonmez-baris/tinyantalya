@@ -12,7 +12,7 @@ const GREY = 0x77716e, DARK = 0x393b40, SLIT = 0x26282d, GLASS = 0x5a7d9a, RED =
 const U: P = [0.998, -0.062], N: P = [0.062, 0.998], F = (s: number, t: number): P => [3478.2 + U[0] * s + N[0] * t, 5129.8 + U[1] * s + N[1] * t];
 const rect = (s0: number, s1: number, t0: number, t1: number) => ccw([F(s0, t0), F(s1, t0), F(s1, t1), F(s0, t1)]);
 const BASE = rect(0, 50, 0, 31.5), ANNEX = rect(50, 59.5, 4, 29), TOWER = rect(3, 47, 9, 25);
-const zone = ccw([[3470, 5083], [3532, 5081], [3546, 5106], [3546, 5168], [3541, 5196], [3478, 5198], [3470, 5170]]);
+const zone = ccw([[3470, 5083], [3532, 5081], [3546, 5106], [3546, 5120.5], [3546, 5168], [3541, 5196], [3478, 5198], [3470, 5170]]);
 /** The hire company's sheet-roofed cabin in the car park before the hotel. */
 const CABIN = ccw([[3478.6, 5111.9], [3493.1, 5115.4], [3495.2, 5106.8], [3480.7, 5103.2]]);
 
@@ -30,7 +30,7 @@ export const hampton: Resort = {
 
   ground({ paint, way }) {
     paint(zone, C.EARTH);
-    paint(ccw([[3473, 5083], [3531, 5082], [3545, 5106], [3545, 5121], [3473, 5122.5]]), C.YARD);
+    paint(ccw([[3473, 5083], [3532, 5081], [3546, 5106], [3546, 5120.5], [3473, 5122.5]]), C.YARD);
     paint(ccw([[3470, 5124], [3546, 5120.5], [3546, 5167], [3470, 5170]]), C.PAVERS);
     paint(ccw([[3500, 5166], [3540, 5164], [3540, 5180], [3500, 5181]]), C.ASPHALT);
     way([F(-7, -2), F(-7, 34)], 7, C.PLAZA); way([F(0, -2.6), F(62, -2.6)], 3.4, C.TERRACE); way([F(-2, 36), F(62, 36)], 6, C.ASPHALT);

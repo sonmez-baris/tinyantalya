@@ -21,9 +21,8 @@ const WELLS = [plot(555, 580, 680, 402, 800, 472, 682, 665), plot(836, 790, 955,
 // the low wing to the south-west in three flat roofs, the annex to the north
 const LOW = [plot(100, 915, 250, 690, 555, 860, 430, 1000, 400, 1095), plot(420, 1090, 590, 848, 852, 1050, 700, 1240, 610, 1190, 540, 1210), plot(712, 1190, 782, 1082, 872, 1132, 800, 1240)];
 const ANNEX = plot(960, 260, 1030, 162, 1345, 380, 1288, 462), ENTRY = plot(1095, 935, 1185, 865, 1330, 950, 1240, 1040);
-/** The hospital's plot, inside its wall. */
-const PLOT: P[] = ccw([[702.6, 2392], [747.8, 2373.4], [770.6, 2328], [715.3, 2296], [699.2, 2298.8], [669, 2316.3], [660.2, 2332]]);
-const zone = PLOT;
+/** The hospital's plot and, south of its wall, the paving out to the pavement of 1115 Sokak. */
+const zone = ccw([[702.6, 2392], [747.8, 2373.4], [770.6, 2328], [772, 2325.7], [722, 2295.6], [708.5, 2290.2], [698.9, 2291.1], [686.1, 2297.9], [661, 2311.1], [660.2, 2332]]);
 
 export const asvYasam: Resort = {
   name: "ASV Yasam Hastanesi", zone,

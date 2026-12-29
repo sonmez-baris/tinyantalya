@@ -1,11 +1,20 @@
 import type { Resort } from "../kundu/resort.ts";
 import { celebiMehmedCamii } from "./celebi-mehmed-camii.ts";
+import { egitimCamii } from "./egitim-camii.ts";
 import { erdemBayazit } from "./erdem-bayazit.ts";
+import { gulgunNihatOmur } from "./gulgun-nihat-omur.ts";
+import { hastaneCarsi } from "./hastane-carsi.ts";
 import { kepezBelediyesi } from "./kepez-belediyesi.ts";
 import { kepezCokAmacli } from "./kepez-cok-amacli.ts";
+import { kepezSaglikMerkezi } from "./kepez-saglik-merkezi.ts";
 import { kepezDevletHastanesi } from "./kepez-devlet-hastanesi.ts";
+import { poYesilirmak } from "./po-yesilirmak.ts";
+import { saglikliHayat } from "./saglikli-hayat.ts";
+import { siraDukkanlar } from "./sira-dukkanlar.ts";
 import { misirCarsisi } from "./misir-carsisi.ts";
+import { tpGaziBulvari } from "./tp-gazi-bulvari.ts";
+import { turkTelekom } from "./turk-telekom.ts";
 import { turgutOzalSpor } from "./turgut-ozal-spor.ts";
 import { varsakKepezpark } from "./varsak-kepezpark.ts";
 
-export const kuzey: Resort[] = [kepezBelediyesi, erdemBayazit, kepezDevletHastanesi, turgutOzalSpor, varsakKepezpark, kepezCokAmacli, misirCarsisi, celebiMehmedCamii];
+export const kuzey: Resort[] = [kepezBelediyesi, erdemBayazit, kepezDevletHastanesi, turgutOzalSpor, varsakKepezpark, kepezCokAmacli, misirCarsisi, celebiMehmedCamii, gulgunNihatOmur, hastaneCarsi, siraDukkanlar, egitimCamii, kepezSaglikMerkezi, tpGaziBulvari, saglikliHayat, turkTelekom, poYesilirmak];
