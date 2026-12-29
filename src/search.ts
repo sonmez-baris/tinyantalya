@@ -1,7 +1,7 @@
 import type { Place } from "./data.ts";
 import { kindOf, nameOf, say, textOf } from "./lang.ts";
 
-const fold = (s: string) => s.toLocaleLowerCase("tr").replace(/[çğıöşüâî]/g, c => "cgiosuai"["çğıöşüâî".indexOf(c)]);
+export const fold = (s: string) => s.toLocaleLowerCase("tr").replace(/[çğıöşüâî]/g, c => "cgiosuai"["çğıöşüâî".indexOf(c)]);
 
 /** `marks` have a card, the other places only a name. */
 export function setupSearch(marks: Place[], places: Place[], go: (p: Place) => void) {
