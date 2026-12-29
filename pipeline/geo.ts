@@ -1,5 +1,5 @@
 // Lon/lat to local metres (x right, y away from the viewer, already turned to the map's heading) and on to map pixels.
-export const BBOX = { w: 30.2850, s: 36.6650, e: 30.9420, n: 37.01635 };   // data area, wider than the drawing
+export const BBOX = { w: 30.2850, s: 36.6650, e: 31.0600, n: 37.01635 };   // data area, wider than the drawing
 export const CENTER = { lon: 30.7045, lat: 36.8842 };                   // Kaleiçi, above the old harbour
 export const HEADING = 30;                                              // degrees clockwise from north that point up the screen
 export const PITCH = 57;                                                // camera elevation: steep, roofs first, as in tinygyn
@@ -23,7 +23,7 @@ export function unproject(x: number, y: number): P {
 // The drawing: map pixel (0, 0) is local x = -X0, screen height Y0 (metres up the screen). To take in more of the
 // city, add whole tiles: a column on the left adds TILE / PPM to X0, a row on top adds it to Y0.
 export const TILE = 1024;
-export const COLS = 285, ROWS = 252;
+export const COLS = 324, ROWS = 252;
 export const W = COLS * TILE, H = ROWS * TILE;
 export const X0 = 4096 / PPM + (170 * TILE) / PPM, Y0 = 695 + (83 * TILE) / PPM;
 export const toPx = (x: number, y: number, h: number): P => [(x + X0) * PPM, (Y0 - (y * SP + h * CP)) * PPM];
@@ -68,6 +68,7 @@ export const SECTIONS = [
   [161, 173, 25, 31, 130], [145, 161, 25, 40, 240], [129, 145, 25, 40, 240], [145, 161, 40, 58, 240], [129, 145, 40, 58, 330], [145, 161, 58, 75, 290],
   [129, 145, 58, 78, 330], [117, 129, 61, 78, 330], [119, 129, 78, 86, 290], [111, 117, 54, 74, 330], [117, 129, 46, 61, 330],
   [215, 225, 2, 18, 130], [225, 241, 2, 21, 160], [241, 255, 2, 18, 130], [241, 255, 18, 33, 130],
+  [276, 295, 37, 46, 130], [284, 297, 30, 37, 130], [297, 316, 30, 37, 130], [297, 304, 18, 30, 130], [304, 316, 16, 30, 130], [316, 323, 18, 34, 130], [285, 287, 46, 63, 130],
 ];
 export const [COL0, COL1, ROW0, ROW1, PEAK] = SECTIONS[Number(process.env.SECTION ?? 0)];
 /** The section a tile belongs to, or -1 where there is only sea or mist. */

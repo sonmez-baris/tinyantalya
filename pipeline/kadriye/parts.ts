@@ -1,0 +1,41 @@
+// The Land of Legends and the grounds round it, part by part (each in a file of its own), and the park's own outline (local metres).
+import type { P } from "../geo.ts";
+import type { Resort } from "../kundu/resort.ts";
+import { aqualand } from "./aqualand.ts";
+import { avenue } from "./avenue.ts";
+import { bizimkoy } from "./bizimkoy.ts";
+import { chateau } from "./chateau.ts";
+import { dolphin } from "./dolphin.ts";
+import { domemall } from "./domemall.ts";
+import { gate } from "./gate.ts";
+import { hyper } from "./hyper.ts";
+import { infinity } from "./infinity.ts";
+import { kingdom } from "./kingdom.ts";
+import { lycee } from "./lycee.ts";
+import { marinart } from "./marinart.ts";
+import { masha } from "./masha.ts";
+import { maya } from "./maya.ts";
+import { migros } from "./migros.ts";
+import { nickhotel } from "./nickhotel.ts";
+import { nickland } from "./nickland.ts";
+import { northlot } from "./northlot.ts";
+import { northmall } from "./northmall.ts";
+import { perge } from "./perge.ts";
+import { queens } from "./queens.ts";
+import { rings } from "./rings.ts";
+import { sarp } from "./sarp.ts";
+import { school } from "./school.ts";
+import { southlot } from "./southlot.ts";
+import { square } from "./square.ts";
+import { staff } from "./staff.ts";
+import { sy } from "./sy.ts";
+import { tolerance } from "./tolerance.ts";
+import { tropic } from "./tropic.ts";
+import { typhoon } from "./typhoon.ts";
+import { university } from "./university.ts";
+import { village } from "./village.ts";
+import { waterfly } from "./waterfly.ts";
+
+/** The park with the avenue, its hotels and car parks: all of it lies on one level. */
+export const PARK: P[] = [[23294, 12194], [23790, 12186], [23893, 12190], [23872, 12170], [23905, 12095], [23898, 12062], [23930, 12040], [23950, 12062], [23985, 12115], [23985, 12140], [23918, 12230], [23874, 12300], [23818, 12400], [23712, 12600], [23590, 12800], [23495, 12900], [23340, 12988], [23205, 13130], [23122, 13262], [23066, 13238], [22985, 13083], [23066, 12950], [23066, 12920], [23120, 12868], [23165, 12858], [23203, 12808], [23160, 12765], [23060, 12640], [22985, 12690], [22955, 12660], [22990, 12585], [23150, 12432], [23245, 12330]];
+export const ALL: Resort[] = [aqualand, avenue, bizimkoy, chateau, dolphin, domemall, gate, hyper, infinity, kingdom, lycee, marinart, masha, maya, migros, nickhotel, nickland, northlot, northmall, perge, queens, rings, sarp, school, southlot, square, staff, sy, tolerance, tropic, typhoon, university, village, waterfly];
