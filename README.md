@@ -25,11 +25,11 @@
 
 ## What it is
 
-The map runs from the Beydağları mountains in the west to the resort hotels of Kundu in the east. At full size it is **291,840 × 258,048 pixels**, six pixels to the metre.
+The map runs from the Beydağları mountains in the west to the resort hotels of Kundu and The Land of Legends in the east. At full size it is **331,776 × 258,048 pixels**, six pixels to the metre.
 
-- **Real places.** Streets, building footprints and the positions of landmarks come from open map data. 259 landmarks are marked, and about 7,500 streets and places can be searched.
+- **Real places.** Streets, building footprints and the positions of landmarks come from open map data. 343 landmarks are marked, and about 7,500 streets and places can be searched.
 - **Drawn by code.** A TypeScript renderer paints every wall, roof, tree and wave. No image AI was used.
-- **Landmarks built by hand.** Kaleiçi, the Düden falls, the Expo grounds, the Kundu hotels and many others each have code of their own, measured against satellite images and photographs.
+- **Landmarks built by hand.** Kaleiçi, the Düden falls, the Expo grounds, the Kundu hotels, The Land of Legends and many others each have code of their own, measured against satellite images and photographs.
 - **Rules fill the gaps.** Where the data is silent, seeded rules decide most storeys, roofs, trees, cars and people, so the city comes out the same every time.
 - **It moves.** Cars, trams, boats and gulls, breaking waves, running rivers, waterfalls and a turning Ferris wheel.
 - **Day and night**, a tilt-shift blur as strong as one likes, a minimap, touch controls, and an interface in Turkish and English.

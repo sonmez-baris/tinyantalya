@@ -8,6 +8,7 @@ import { centreLandmarks, KNOWN } from "./centre.ts";
 import { elevation } from "./dem.ts";
 import { tourismRoad } from "./kundu/road.ts";
 import { roadGround as expoRoad, roadShapes as expoRoadShapes } from "./expo/road.ts";
+import { inKadriye, kadriye, kadriyeGrown, kadriyeHouses, kadriyeSoil, kadriyeTerrain, kadriyeTrees, kadriyeWater, KNOWN_KADRIYE } from "./kadriye.ts";
 import { expo, inPlain, KNOWN_PLAIN, plainHouses, plainSoil, plainTrees } from "./expo.ts";
 import { KNOWN_KUNDU, kundu, kunduLandmarks, kunduRoad, kunduShapes, sands } from "./kundu.ts";
 import { Cover, landCover } from "./cover.ts";
@@ -137,11 +138,11 @@ export async function buildScene() {
   }
 
   /** Grounds drawn by hand from end to end. */
-  const resort = (x: number, y: number) => kundu.holds(x, y) || expo.holds(x, y) || tekelioglu.holds(x, y) || hayatpark.holds(x, y) || yapilar.holds(x, y);
+  const resort = (x: number, y: number) => kundu.holds(x, y) || expo.holds(x, y) || tekelioglu.holds(x, y) || hayatpark.holds(x, y) || yapilar.holds(x, y) || kadriye.holds(x, y);
   /** A street that only brushes a building's plot: most of it lies elsewhere. */
-  const passing = (l: P[]) => { let all = 0, out = 0; walk(l, 3, 0, (x, y) => { all++; if (!yapilar.holds(x, y)) out++; }); return out * 2 > all; };
+  const passing = (l: P[]) => { let all = 0, out = 0; walk(l, 3, 0, (x, y) => { all++; if (!yapilar.holds(x, y) && !kadriye.holds(x, y)) out++; }); return out * 2 > all; };
   /** What is drawn by rule: not what lies in such grounds, but for the sea, the rivers and the main roads. */
-  const tagged = mapped.filter(w => { if (w.tags!.natural === "coastline" || w.tags!.waterway || w.tags!.water === "river" || /^(primary|secondary|tertiary)/.test(w.tags!.highway ?? "")) return true; const l = line(w), mid = closed(w) ? centroid(l.slice(0, -1)) : l[l.length >> 1]; return !resort(...mid) || (!closed(w) && yapilar.holds(...mid) && passing(l)); });
+  const tagged = mapped.filter(w => { if (w.tags!.natural === "coastline" || w.tags!.waterway || w.tags!.water === "river" || /^(primary|secondary|tertiary)/.test(w.tags!.highway ?? "")) return true; const l = line(w), mid = closed(w) ? centroid(l.slice(0, -1)) : l[l.length >> 1]; if (w.tags!.attraction && l.some(q => kadriye.holds(...q))) return false; return !resort(...mid) || (!closed(w) && (yapilar.holds(...mid) || kadriye.holds(...mid)) && passing(l)); });
 
   // ---- the coast ----------------------------------------------------------------------------------------
   const cls = new Uint8Array(shared(GW * GH)).fill(C.PLOT);
@@ -159,7 +160,7 @@ export async function buildScene() {
     for (let i = 0; i < parts.length && !joined; i++) for (let j = 0; j < parts.length; j++)
       if (i !== j && parts[i].at(-1) === parts[j][0]) { parts[i].push(...parts[j].slice(1)); parts.splice(j, 1); joined = true; break; }
   }
-  const shore = layShore(id => line(ways.get(id)!)), avenue = layAvenue(id => line(ways.get(id)!)), lara = layLara(id => line(ways.get(id)!)), dum = layDumlupinar(id => line(ways.get(id)!)), measured = (x: number, y: number) => inGulluk(x, y) || inIsiklar(x, y) || lara.zone(x, y) || dum.zone(x, y) || noxart(x, y) || duden(x, y) || kulturpark(x, y) || akvaryum(x, y) || yedimehmet(x, y) || hastane(x, y) || nazimHikmet(x, y) || resort(x, y) || inPlain(x, y);   // where every tree was taken from satellite images
+  const shore = layShore(id => line(ways.get(id)!)), avenue = layAvenue(id => line(ways.get(id)!)), lara = layLara(id => line(ways.get(id)!)), dum = layDumlupinar(id => line(ways.get(id)!)), measured = (x: number, y: number) => kadriyeGrown(x, y) || inGulluk(x, y) || inIsiklar(x, y) || lara.zone(x, y) || dum.zone(x, y) || noxart(x, y) || duden(x, y) || kulturpark(x, y) || akvaryum(x, y) || yedimehmet(x, y) || hastane(x, y) || nazimHikmet(x, y) || resort(x, y) || inPlain(x, y);   // where every tree was taken from satellite images
   const coast = trueFoot(trueCoast(parts.sort((a, b) => b.length - a.length)[0].map(i => nodes.get(i)).filter(n => !!n).map(n => project(n.lon, n.lat)), shore));
   const sea: P[] = [...coast, [coast.at(-1)![0] + 3000, coast.at(-1)![1]], [coast.at(-1)![0] + 3000, -60000], [coast[0][0], -60000]];
 
@@ -257,7 +258,7 @@ export async function buildScene() {
       ter[i] = past > 0 ? Math.max(1.6, steep - past * 1.4) : b ? steep * (1 - b) + b * (jetty(wx, wy) && d < 24 ? Math.min(2.6, 0.4 + d * 0.5) : 0.25 + d * 0.05 + (Math.max(a[i], 3) - 0.25 - d * 0.05) * smooth(45, 100, d)) : steep;
     }
   }
-  if (byAirport()) await airportTerrain(ter);
+  if (byAirport()) await airportTerrain(ter); kadriyeTerrain(ter);
   const heightAt = (x: number, y: number) => {
     const gx = clamp(x - GX, 0, TW - 1.001), gy = clamp(y - GY, 0, TH - 1.001), ix = gx | 0, iy = gy | 0, fx = gx - ix, fy = gy - iy, i = iy * TW + ix;
     return (ter[i] * (1 - fx) + ter[i + 1] * fx) * (1 - fy) + (ter[i + TW] * (1 - fx) + ter[i + TW + 1] * fx) * fy;
@@ -273,7 +274,7 @@ export async function buildScene() {
   const isPark = (t: Record<string, string>) => t.leisure === "park" || t.leisure === "garden" || t.landuse === "grass" || t.landuse === "forest" || t.landuse === "meadow" || /^(scrub|grassland|heath)$/.test(t.natural ?? "") || t.leisure === "water_park" || (t.tourism === "theme_park" && !/Aktur/.test(t.name ?? ""));
   const resorts = tagged.filter(w => closed(w) && !w.tags!.building && (w.tags!.tourism === "hotel" || w.tags!.leisure === "resort") && centroid(ring(w))[0] > 9000);
   for (const w of resorts) paint(ring(w), C.RESORT);
-  kundu.plots(paint); expo.plots(paint); tekelioglu.plots(paint); hayatpark.plots(paint); yapilar.plots(paint);
+  kundu.plots(paint); expo.plots(paint); tekelioglu.plots(paint); hayatpark.plots(paint); yapilar.plots(paint); kadriye.plots(paint);
   for (const w of tagged) if (closed(w) && w.tags!.leisure === "sports_centre") paint(ring(w), C.PAVE);
   for (const w of tagged) if (closed(w) && w.tags!.amenity === "school") paint(ring(w), C.CONCRETE);
   for (const w of tagged) if (closed(w) && isPark(w.tags!)) { const p = ring(w), hotel = resorts.some(r => inside(ring(r), ...centroid(p))); paint(p, hotel ? (w.tags!.leisure === "water_park" ? C.PAVE : C.RESORT) : w.tags!.landuse === "grass" || (w.tags!.leisure === "park" && p[0][0] < -2500 && p[0][1] < -2600) || /Millet Bahçesi|Falez Park|Fener Park/.test(w.tags!.name ?? "") ? C.LAWN : C.GRASS); }
@@ -533,7 +534,7 @@ export async function buildScene() {
   otogarGround(paint); erastaGround(paint); bulvarGround(paint); dumlupinarGround(paint, ter, dum, tracks, roadLift.decked); dudenGround(paint, ter); gullukGround(paint); isiklarGround(paint);
   for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) if (classAt(GX + x, GY + y) === C.RUBBLE && port(GX + x, GY + y) > 0.5) ter[y * TW + x] = Math.max(ter[y * TW + x], Math.min(4.6, 0.5 + coastD[y * TW + x] * 0.42));   // the breakwaters are heaped up
   for (const p of pools) { paint(offset(p, 0.7), C.RIM); paint(p, C.WATER); }
-  akvaryumGround(paint, ter); yediGround(paint, ter); hastaneGround(paint, id => railLine.get(id)); nazimHikmetGround(paint, ter, heightAt); for (const e of [kundu, expo, tekelioglu, hayatpark, yapilar]) e.ground(paint, ter, heightAt, id => (ways.has(id) ? ring(ways.get(id)!) : [])); kunduRoad(paint, ter); expoRoad(paint); kulturGround(paint, ter, id => { const w = ways.get(id); return w && line(w); });
+  akvaryumGround(paint, ter); yediGround(paint, ter); hastaneGround(paint, id => railLine.get(id)); nazimHikmetGround(paint, ter, heightAt); kadriyeWater(paint, ter, heightAt); for (const e of [kundu, expo, tekelioglu, hayatpark, yapilar, kadriye]) e.ground(paint, ter, heightAt, id => (ways.has(id) ? ring(ways.get(id)!) : [])); kunduRoad(paint, ter); expoRoad(paint); kulturGround(paint, ter, id => { const w = ways.get(id); return w && line(w); });
   otellerGround(paint);
   for (const w of tagged) if (w.tags!.bridge === "yes" && /^(footway|path)$/.test(w.tags!.highway ?? "") && line(w)[0][0] > 9000) for (const q of thick(line(w), 3, false)) paint(q, C.WOOD, o => o === C.WATER || o === C.RIM);
   paint(sea, C.SEA);
@@ -623,10 +624,10 @@ export async function buildScene() {
   const tanks = tagged.filter(w => closed(w) && /^(storage_tank|silo)$/.test(w.tags!.man_made ?? "")).map((w): [number, number, number] => [...centroid(ring(w)), Math.sqrt(area(ring(w)) / Math.PI)]);
   const tankAt = (x: number, y: number) => tanks.some(t => Math.hypot(t[0] - x, t[1] - y) < t[2] + 3);
   const outlines: { p: P[]; t: Record<string, string>; id: number }[] = [];
-  for (const w of tagged) if (w.tags!.building && w.tags!.building !== "ruins" && !(w.tags!.building === "greenhouse" && inPlain(...centroid(ring(w)))) && !/^(storage_tank|silo|gasometer)$/.test(w.tags!.man_made ?? "") && w.tags!.building !== "no" && !(parseInt(w.tags!.layer ?? "0") < 0) && w.tags!.location !== "underground" && closed(w) && !special.has(w.id) && !cleared(...centroid(ring(w))) && !clearedInland(...centroid(ring(w))) && !clearedCampus(...centroid(ring(w))) && !clearedCity(...centroid(ring(w))) && !avenueClears(avenue, ...centroid(ring(w))) && !dumlupinarClears(dum, ...centroid(ring(w))) && !otogarClears(...centroid(ring(w))) && !bulvarClears(...centroid(ring(w))) && !gullukClears(...centroid(ring(w))) && !isiklarClears(...centroid(ring(w))) && !decked(...centroid(ring(w))) && shore.zone(...centroid(ring(w))) < 2 && Math.hypot(centroid(ring(w))[0] + 2767, centroid(ring(w))[1] + 1930) > 42) outlines.push({ p: ring(w), t: believable(w.id, ...centroid(ring(w)), w.tags!), id: w.id });   // nothing else stands inside the open-air theatre
+  for (const w of tagged) if (w.tags!.building && w.tags!.building !== "ruins" && !(w.tags!.building === "greenhouse" && inPlain(...centroid(ring(w)))) && !inKadriye(...centroid(ring(w))) && !/^(storage_tank|silo|gasometer)$/.test(w.tags!.man_made ?? "") && w.tags!.building !== "no" && !(parseInt(w.tags!.layer ?? "0") < 0) && w.tags!.location !== "underground" && closed(w) && !special.has(w.id) && !cleared(...centroid(ring(w))) && !clearedInland(...centroid(ring(w))) && !clearedCampus(...centroid(ring(w))) && !clearedCity(...centroid(ring(w))) && !avenueClears(avenue, ...centroid(ring(w))) && !dumlupinarClears(dum, ...centroid(ring(w))) && !otogarClears(...centroid(ring(w))) && !bulvarClears(...centroid(ring(w))) && !gullukClears(...centroid(ring(w))) && !isiklarClears(...centroid(ring(w))) && !decked(...centroid(ring(w))) && shore.zone(...centroid(ring(w))) < 2 && Math.hypot(centroid(ring(w))[0] + 2767, centroid(ring(w))[1] + 1930) > 42) outlines.push({ p: ring(w), t: believable(w.id, ...centroid(ring(w)), w.tags!), id: w.id });   // nothing else stands inside the open-air theatre
   const mistaken = [...cemeteries, ...tagged.filter(w => closed(w) && w.tags!.man_made === "wastewater_plant").map(ring)];   // tombs and basins, traced as roofs
   const trace = (id: number, p: P[]) => {
-    const [x, y] = centroid(p), c = classAt(x, y); if (inPlain(x, y)) return;
+    const [x, y] = centroid(p), c = classAt(x, y); if (inPlain(x, y) || inKadriye(x, y)) return;
     if (inView([[x, y]], -5) && c !== C.SEA && c !== C.ASPHALT && c !== C.COBBLE && c !== C.QUAY && area(p) > 18 && !special.has(id) && !clearedKepez(id, x, y) && p.filter(q => { const k = classAt(...q); return k === C.RIVER || k === C.GRAVEL || (id >= TRACED && k === C.POND); }).length <= (id >= TRACED ? 0 : p.length / 3) && !(x < -3500 && mistaken.some(q => inside(q, x, y))) && !cleared(x, y) && !clearedInland(x, y) && !clearedCampus(x, y) && !clearedCity(x, y) && !avenueClears(avenue, x, y) && !dumlupinarClears(dum, x, y) && !otogarClears(x, y) && !bulvarClears(x, y) && !gullukClears(x, y) && !isiklarClears(x, y) && !kulturpark(x, y) && !akvaryum(x, y) && !yedimehmet(x, y) && !hastane(x, y) && !nazimHikmet(x, y) && !resort(x, y) && !decked(x, y) && shore.zone(x, y) < 2 && !tankAt(x, y)) outlines.push({ p, t: { building: (area(p) > 650 && x > 3300 && x < 7100 && y > -100 && y < 1330) || (area(p) > 380 && (farmed(x, y) || kepezFarms(x, y))) ? "greenhouse" : "yes" }, id });   // whatever is that big in Kırcami is glass
   };
   for (const [i, g] of (JSON.parse(await readFile("data/raw/extra-buildings.json", "utf8")) as { type: string; coordinates: number[][][] }[]).entries()) {
@@ -635,7 +636,7 @@ export async function buildScene() {
     trace(900000 + i, area(p) < 0 ? p.reverse() : p);
   }
   for (const b of traced) trace(b.id, b.p);
-  outlines.push(...tracedMevlana().filter(o => inView([o.p[0]], -5)), ...laraHouses(lara).filter(o => inView([o.p[0]], -5)), ...noxartHouses().filter(o => inView([o.p[0]], -5)), ...dudenHouses().filter(o => inView([o.p[0]], -5)), ...gullukHouses().filter(o => inView([o.p[0]], -5)), ...isiklarHouses().filter(o => inView([o.p[0]], -5)), ...houses266.filter(o => inView([o.p[0]], -5)), ...plainHouses.filter(o => inView([centroid(o.p)], -5)));
+  outlines.push(...tracedMevlana().filter(o => inView([o.p[0]], -5)), ...laraHouses(lara).filter(o => inView([o.p[0]], -5)), ...noxartHouses().filter(o => inView([o.p[0]], -5)), ...dudenHouses().filter(o => inView([o.p[0]], -5)), ...gullukHouses().filter(o => inView([o.p[0]], -5)), ...isiklarHouses().filter(o => inView([o.p[0]], -5)), ...houses266.filter(o => inView([o.p[0]], -5)), ...[...plainHouses, ...kadriyeHouses].filter(o => inView([centroid(o.p)], -5)));
   for (const [i, p] of moreHalls(roads, outlines.map(o => o.p), (x, y) => classAt(x, y) === C.PLOT && inView([[x, y]])).entries()) outlines.push({ p, t: { building: "yes" }, id: 990000 + i });
   for (const w of tagged) if (w.id === YAMANSAZ) for (const o of outlines) if (inside(line(w), ...centroid(o.p))) paint(offset(o.p, 11), C.PLOT, c => c === C.REEDS || c === C.WOODS || c === C.FIELD);
   // round the university and in Kepez: footprints traced a few metres off stand on the street; they step back from it, and one that can't is left out
@@ -663,7 +664,7 @@ export async function buildScene() {
   };
   const reached = new Set<string>();   // 20 m squares near a street or a drive
   for (const r of roads) walk(r.p, 10, 0, (x, y) => { for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) reached.add(`${Math.floor(x / 20) + i},${Math.floor(y / 20) + j}`); });
-  const homes = outlines.map(o => { const c = centroid(o.p), g = classAt(c[0], c[1]); return { ...o, c, a: area(o.p), known: KNOWN[o.id] ?? KNOWN_MEVLANA[o.id] ?? KNOWN_EAST[o.id] ?? knownBulvar(o.id) ?? knownGulluk(o.id) ?? knownIsiklar(o.id) ?? knownLara(o.id) ?? knownNoxart(o.id) ?? knownDuden(o.id) ?? knownKultur(o.id) ?? knownHastane(o.id) ?? knownNazim(o.id) ?? KNOWN_KUNDU[o.id] ?? KNOWN_PLAIN[o.id] ?? KNOWN_WEST[o.id] ?? KNOWN_INLAND[o.id] ?? KNOWN_CITY[o.id] ?? KNOWN_266[o.id] ?? knownKepez(o.id, c, area(o.p), o.t["building:levels"]) ?? knownCampus(o.id, c, area(o.p), o.t.building) ?? knownAirport(o.id, c, area(o.p), o.t.building) ?? (area(o.p) > 200 && area(o.p) < 900 && inside(MIMOZA, ...c) ? TOWERS : undefined), park: !reached.has(`${Math.floor(c[0] / 20)},${Math.floor(c[1] / 20)}`) || g === C.GRASS || g === C.LAWN || g === C.RESORT || g === C.WOODS || g === C.PAVE || g === C.PATH || g === C.SHINGLE || g === C.WOOD || (c[0] > 9000 && (g === C.SAND || g === C.WATER || g === C.RIM || resorts.some(w => inside(ring(w), ...c)))), school: schools.some(p => inside(p, c[0], c[1])) }; }).filter(o => o.a > 9 && o.p.length > 2 && !(o.a > 60 && onRoad(o.p)));
+  const homes = outlines.map(o => { const c = centroid(o.p), g = classAt(c[0], c[1]); return { ...o, c, a: area(o.p), known: KNOWN[o.id] ?? KNOWN_MEVLANA[o.id] ?? KNOWN_EAST[o.id] ?? knownBulvar(o.id) ?? knownGulluk(o.id) ?? knownIsiklar(o.id) ?? knownLara(o.id) ?? knownNoxart(o.id) ?? knownDuden(o.id) ?? knownKultur(o.id) ?? knownHastane(o.id) ?? knownNazim(o.id) ?? KNOWN_KUNDU[o.id] ?? KNOWN_PLAIN[o.id] ?? KNOWN_KADRIYE[o.id] ?? KNOWN_WEST[o.id] ?? KNOWN_INLAND[o.id] ?? KNOWN_CITY[o.id] ?? KNOWN_266[o.id] ?? knownKepez(o.id, c, area(o.p), o.t["building:levels"]) ?? knownCampus(o.id, c, area(o.p), o.t.building) ?? knownAirport(o.id, c, area(o.p), o.t.building) ?? (area(o.p) > 200 && area(o.p) < 900 && inside(MIMOZA, ...c) ? TOWERS : undefined), park: !reached.has(`${Math.floor(c[0] / 20)},${Math.floor(c[1] / 20)}`) || g === C.GRASS || g === C.LAWN || g === C.RESORT || g === C.WOODS || g === C.PAVE || g === C.PATH || g === C.SHINGLE || g === C.WOOD || (c[0] > 9000 && (g === C.SAND || g === C.WATER || g === C.RIM || resorts.some(w => inside(ring(w), ...c)))), school: schools.some(p => inside(p, c[0], c[1])) }; }).filter(o => o.a > 9 && o.p.length > 2 && !(o.a > 60 && onRoad(o.p)));
   /** Is there a house within a stone's throw? */
   const lived = (x: number, y: number) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (cells.has(`${Math.floor(x / 60) + i},${Math.floor(y / 60) + j}`)) return true; return false; };
   const cells = new Map<string, typeof homes>();
@@ -714,7 +715,7 @@ export async function buildScene() {
       return r;
     });
     coverGround(cls, cover.code, (x, y) => rules[x > 8300 ? (y > inland(x) ? 2 : 1) : x < -3600 || dryKepez(x, y) ? 2 : 0]);
-    country(cls, ter, cover.code); wasteland(cls); laraSoil(cls, lara, coastAt); dumlupinarSoil(cls, dum, paint, coastAt); noxartGround(paint); dudenSoil(cls, coastAt); kulturSoil(cls, paint, coastAt); akvaryumSoil(cls, paint, coastAt); yediSoil(cls, paint, coastAt); hastaneSoil(cls, coastAt); nazimHikmetSoil(cls, coastAt); plainSoil(cls); kundu.soil(cls); expo.soil(cls); tekelioglu.soil(cls); for (const id of CYCLEWAYS) for (const q of thick(line(ways.get(id)!), 2.4)) paint(q, C.CYCLE, o => o !== C.ASPHALT && o !== C.LINE && o !== C.POND);
+    country(cls, ter, cover.code); wasteland(cls); laraSoil(cls, lara, coastAt); dumlupinarSoil(cls, dum, paint, coastAt); noxartGround(paint); dudenSoil(cls, coastAt); kulturSoil(cls, paint, coastAt); akvaryumSoil(cls, paint, coastAt); yediSoil(cls, paint, coastAt); hastaneSoil(cls, coastAt); nazimHikmetSoil(cls, coastAt); plainSoil(cls); kadriyeSoil(cls); kundu.soil(cls); expo.soil(cls); tekelioglu.soil(cls); for (const id of CYCLEWAYS) for (const q of thick(line(ways.get(id)!), 2.4)) paint(q, C.CYCLE, o => o !== C.ASPHALT && o !== C.LINE && o !== C.POND);
     // some gardens have a pool
     homes.forEach((h, k) => {
       const s = h.id % 1000003;
@@ -985,7 +986,7 @@ export async function buildScene() {
   avenueShapes({ add, box, heightAt, paint, classAt, clear, person, car }, avenue, (x, y) => inView([[x, y]], 4));
   mevlanaShapes({ add, box, heightAt, paint, classAt, clear, person }); belediyeShapes({ add, box, heightAt, paint, clear, person, car }); otellerShapes({ add, box, heightAt, paint, clear, person, car }); olbiaShapes({ add, box, heightAt, paint, clear, classAt, person, car }); beachparkShapes({ add, box, heightAt, paint, clear, classAt, person, car: (x, y, u, seed, colour) => car(x, y, u, seed, colour, true) }); bogacayShapes({ add, box, heightAt, paint, clear, classAt, person, car }); akturShapes({ add, box, heightAt, paint, clear, person, car: (x, y, u, seed, colour) => car(x, y, u, seed, colour, true) }); migrosShapes({ add, box, heightAt, paint, clear, person, car: (x, y, u, seed, colour) => car(x, y, u, seed, colour, true) });
   laraShapes({ add, box, heightAt, paint, classAt, coastAt, clear, person, car }, lara, tagged.filter(w => /^(footway|path)$/.test(w.tags!.highway ?? "") && w.tags!.footway !== "sidewalk" && w.tags!.footway !== "crossing").map(line));
-  { const kit = { add, box, heightAt, paint, classAt, clear, person, car }; akvaryumShapes(kit, (x, y) => dum.zone(x, y) || beachpark(x, y) || olbia(x, y) || migros(x, y) || yediDrive(x, y)); yediShapes(kit, (x, y) => dum.zone(x, y) || beachpark(x, y) || akvaryum(x, y)); dumlupinarShapes(kit, dum, high, yediDrive); otogarShapes(kit, dum); hastaneShapes(kit, id => railLine.get(id)); nazimHikmetShapes(kit); kunduShapes(kit, outline); expo.shapes(kit, outline, s => { expoRoadShapes(s); plainTrees(s); }); tekelioglu.shapes(kit, outline); hayatpark.shapes(kit, outline); yapilar.shapes(kit, outline); erastaShapes(kit, dum); bulvarShapes(kit); gullukShapes(kit, homes, avenue.zone); isiklarShapes(kit, homes, avenue.zone); dudenShapes(kit); kulturShapes(kit, beachpark, id => { const w = ways.get(id); return w && line(w); }); }
+  { const kit = { add, box, heightAt, paint, classAt, clear, person, car }; akvaryumShapes(kit, (x, y) => dum.zone(x, y) || beachpark(x, y) || olbia(x, y) || migros(x, y) || yediDrive(x, y)); yediShapes(kit, (x, y) => dum.zone(x, y) || beachpark(x, y) || akvaryum(x, y)); dumlupinarShapes(kit, dum, high, yediDrive); otogarShapes(kit, dum); hastaneShapes(kit, id => railLine.get(id)); nazimHikmetShapes(kit); kunduShapes(kit, outline); expo.shapes(kit, outline, s => { expoRoadShapes(s); plainTrees(s); }); tekelioglu.shapes(kit, outline); hayatpark.shapes(kit, outline); yapilar.shapes(kit, outline); kadriye.shapes(kit, outline, kadriyeTrees); erastaShapes(kit, dum); bulvarShapes(kit); gullukShapes(kit, homes, avenue.zone); isiklarShapes(kit, homes, avenue.zone); dudenShapes(kit); kulturShapes(kit, beachpark, id => { const w = ways.get(id); return w && line(w); }); }
   noxartShapes({ add, box, heightAt, paint, classAt, clear, person, car });
   if (inView([[-1000, -300]], 1400)) falezShapes({ add, box, heightAt, paint, car, person, palm, tree, clear, outline, line: id => line(ways.get(id)!) });
   if (inView([[-234, 160]], 90)) meydanShapes({ add, box, heightAt, paint });

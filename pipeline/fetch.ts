@@ -12,7 +12,7 @@ const have = (f: string) => access(`${RAW}/${f}`).then(() => true, () => false);
 
 // OpenStreetMap: the API's map call in small boxes (it refuses more than 50,000 nodes at a time)
 if (!(await have("osm.json"))) {
-  const COLS = 105, ROWS = 40, all = new Map<string, unknown>();
+  const COLS = 124, ROWS = 40, all = new Map<string, unknown>();
   const dx = (BBOX.e - BBOX.w) / COLS, dy = (BBOX.n - BBOX.s) / ROWS;
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
     // the drawing is turned: a box none of whose points come near it isn't needed
