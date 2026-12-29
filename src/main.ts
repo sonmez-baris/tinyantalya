@@ -87,8 +87,7 @@ async function start() {
   const least = () => Math.max(0.1 / 3.375, innerWidth / 45560, innerHeight / 32060);   // the middle of the city at a time, on any screen; the minimap has the whole
   const clamp = (v: typeof view) => {
     v.s = Math.min(MAX, Math.max(least(), v.s));
-    const hw = innerWidth / 2 / v.s, hh = innerHeight / 2 / v.s;
-    for (let k = 0; k < 4; k++) for (const [a, b] of [[0, 0], [-0.45, 0], [0.45, 0], [0, -0.45], [0, 0.45]]) { const [dx, dy] = clouds.way(v.x + hw * a, v.y + hh * b); v.x += dx; v.y += dy; }   // clouds may take a good part of the screen, never most of it
+    const [dx, dy] = clouds.way(v.x, v.y); v.x += dx; v.y += dy;   // the middle of the screen stays off the clouds, and only that: asked of its sides too, the view would hang wherever the map is narrower than the screen
     return v;
   };
   let plane: Flight | null = null, race: Race | null = null, duel: Dogfight | null = null;   // in the air, on the circuit, or in a fight
