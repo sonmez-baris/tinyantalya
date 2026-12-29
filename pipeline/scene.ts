@@ -8,7 +8,7 @@ import { centreLandmarks, KNOWN } from "./centre.ts";
 import { elevation } from "./dem.ts";
 import { tourismRoad } from "./kundu/road.ts";
 import { roadGround as expoRoad, roadShapes as expoRoadShapes } from "./expo/road.ts";
-import { inKadriye, kadriye, kadriyeGrown, kadriyeHouses, kadriyeSoil, kadriyeTerrain, kadriyeTrees, kadriyeWater, KNOWN_KADRIYE } from "./kadriye.ts";
+import { acisuMouth, inGreens, inKadriye, kadriye, kadriyeGolf, kadriyeGrown, kadriyeHouses, kadriyeSoil, kadriyeTerrain, kadriyeTrees, kadriyeWater, KNOWN_KADRIYE } from "./kadriye.ts";
 import { expo, inPlain, KNOWN_PLAIN, plainHouses, plainSoil, plainTrees } from "./expo.ts";
 import { KNOWN_KUNDU, kundu, kunduLandmarks, kunduRoad, kunduShapes, sands } from "./kundu.ts";
 import { Cover, landCover } from "./cover.ts";
@@ -70,7 +70,7 @@ import { seaside, westLandmarks } from "./konyaalti.ts";
 import { cleared, oldPool, onCape, UNPAVED, CAPES, surveyGround, surveyShapes, TILED, VILLAS } from "./survey.ts";
 import { long } from "./build.ts";
 import { boat as boatShapes, box as boxShape, car as carShapes, hull, PAINT, pick } from "./props.ts";
-import { beachy, C, jetty, type Place, port, type Prism, Roof, type Shape, Tex, type Tree, Wall } from "./shapes.ts";
+import { beachy, C, jetty, type Place, port, type Prism, Roof, type Shape, Tex, type Tree, Wall, wild } from "./shapes.ts";
 
 export const ground: Frame = { x0: GX, y0: GY, res: G, w: GW, h: GH };
 export const shade: Frame = { x0: GX, y0: GY, res: O, w: OW, h: OH };
@@ -161,7 +161,7 @@ export async function buildScene() {
       if (i !== j && parts[i].at(-1) === parts[j][0]) { parts[i].push(...parts[j].slice(1)); parts.splice(j, 1); joined = true; break; }
   }
   const shore = layShore(id => line(ways.get(id)!)), avenue = layAvenue(id => line(ways.get(id)!)), lara = layLara(id => line(ways.get(id)!)), dum = layDumlupinar(id => line(ways.get(id)!)), measured = (x: number, y: number) => kadriyeGrown(x, y) || inGulluk(x, y) || inIsiklar(x, y) || lara.zone(x, y) || dum.zone(x, y) || noxart(x, y) || duden(x, y) || kulturpark(x, y) || akvaryum(x, y) || yedimehmet(x, y) || hastane(x, y) || nazimHikmet(x, y) || resort(x, y) || inPlain(x, y);   // where every tree was taken from satellite images
-  const coast = trueFoot(trueCoast(parts.sort((a, b) => b.length - a.length)[0].map(i => nodes.get(i)).filter(n => !!n).map(n => project(n.lon, n.lat)), shore));
+  const coast = acisuMouth(trueFoot(trueCoast(parts.sort((a, b) => b.length - a.length)[0].map(i => nodes.get(i)).filter(n => !!n).map(n => project(n.lon, n.lat)), shore)));
   const sea: P[] = [...coast, [coast.at(-1)![0] + 3000, coast.at(-1)![1]], [coast.at(-1)![0] + 3000, -60000], [coast[0][0], -60000]];
 
   // Sıçan Adası and the marina's mole: land that coastline doesn't have
@@ -295,7 +295,7 @@ export async function buildScene() {
       const x = GX + (ix + 0.5) / G, y = GY + (iy + 0.5) / G;
       if (harbour(x, y) > 0.55 && heightAt(x, y) < 6) cls[iy * GW + ix] = C.QUAY;
       else if (port(x, y) > 0.5) cls[iy * GW + ix] = C.YARD;
-      else if (x > 9000 && beachy(x, y) > 0.5 && !(x > 18100 && y > 6748 + (fbm(x / 16, y / 16, 42) - 0.5) * 110)) { if (jetty(x, y)) { if (d < 24) cls[iy * GW + ix] = C.RUBBLE; } else if (onCape(x, y)) { if (d < 15) cls[iy * GW + ix] = C.ROCK; } else if (d < 34) cls[iy * GW + ix] = C.SAND; }
+      else if (x > 9000 && beachy(x, y) > 0.5 && !(x > 18100 && x < 18620 && y > 6748 + (fbm(x / 16, y / 16, 42) - 0.5) * 110)) { if (jetty(x, y)) { if (d < 24) cls[iy * GW + ix] = C.RUBBLE; } else if (onCape(x, y)) { if (d < 15) cls[iy * GW + ix] = C.ROCK; } else if (d < 34) cls[iy * GW + ix] = C.SAND; }
       else if (y < -12000 && d < 34 && beachy(x, y) > 0.5 && !jetty(x, y)) cls[iy * GW + ix] = C.SAND;   // Topçam, Eymen Koyu, Büyük Çaltıcak
       else if (d < 30 && noise(x / 9, y / 9, 41) * 14 + d < 30) cls[iy * GW + ix] = C.GRASS;
     }
@@ -542,7 +542,7 @@ export async function buildScene() {
   inlandGround({ paint, ter, coastD, isles, basins, outline: id => ring(ways.get(id)!) });
   if (GX < -3300 && GY + SPAN_Y > -2600 && inView([[-4800, -1400]], 2400)) campusGround(paint, tagged.filter(w => closed(w) && w.tags!.building).map(ring));
   for (const p of WEST_PIERS) paint(p, C.WOOD);
-  kundu.piers(paint);
+  kundu.piers(paint); kadriye.piers(paint);
   for (const w of tagged) if (closed(w) && w.tags!.natural === "bare_rock") paint(ring(w), C.ROCK);
   for (const w of tagged) if (w.tags!.man_made === "pier" && w.tags!.natural !== "coastline" && w.id !== 1273529713 && w.id !== 184205059 && !bogacay(...centroid(line(w)))) for (const p of closed(w) ? [ring(w)] : thick(line(w), line(w)[0][0] > 9000 ? 3.6 : 2.6, false)) paint(p, C.WOOD);
 
@@ -699,6 +699,7 @@ export async function buildScene() {
     for (const c of [C.COBBLE, C.SIDEWALK, C.ASPHALT, C.PATH, C.PAVE, C.GRANITE, C.STRIPES, C.ANDESITE]) street[c] = 1;
     const kinds = Uint8Array.from(homes, h => {
       if (h.t.building === "greenhouse") return C.CROPS;
+      if (inGreens(...h.c)) return C.FIELD;
       if (workshops(...h.c)) return C.CONCRETE;
       const v = hash(h.id % 1000003, 70), old = inKaleici(...h.c);
       if (rural(...h.c) || inPlain(...h.c)) return alpine(...h.c, heightAt(...h.c)) ? C.SCREE : v < 0.12 ? C.CONCRETE : v < 0.22 ? C.FLAGS : v < 0.45 ? C.GROVE : C.GARDEN;
@@ -715,7 +716,7 @@ export async function buildScene() {
       return r;
     });
     coverGround(cls, cover.code, (x, y) => rules[x > 8300 ? (y > inland(x) ? 2 : 1) : x < -3600 || dryKepez(x, y) ? 2 : 0]);
-    country(cls, ter, cover.code); wasteland(cls); laraSoil(cls, lara, coastAt); dumlupinarSoil(cls, dum, paint, coastAt); noxartGround(paint); dudenSoil(cls, coastAt); kulturSoil(cls, paint, coastAt); akvaryumSoil(cls, paint, coastAt); yediSoil(cls, paint, coastAt); hastaneSoil(cls, coastAt); nazimHikmetSoil(cls, coastAt); plainSoil(cls); kadriyeSoil(cls); kundu.soil(cls); expo.soil(cls); tekelioglu.soil(cls); for (const id of CYCLEWAYS) for (const q of thick(line(ways.get(id)!), 2.4)) paint(q, C.CYCLE, o => o !== C.ASPHALT && o !== C.LINE && o !== C.POND);
+    country(cls, ter, cover.code); wasteland(cls); laraSoil(cls, lara, coastAt); dumlupinarSoil(cls, dum, paint, coastAt); noxartGround(paint); dudenSoil(cls, coastAt); kulturSoil(cls, paint, coastAt); akvaryumSoil(cls, paint, coastAt); yediSoil(cls, paint, coastAt); hastaneSoil(cls, coastAt); nazimHikmetSoil(cls, coastAt); plainSoil(cls); kadriyeSoil(cls); kadriyeGolf(paint, tagged.filter(w => closed(w) && !!w.tags!.golf).map(w => ({ kind: w.tags!.golf!, p: ring(w) }))); kundu.soil(cls); expo.soil(cls); tekelioglu.soil(cls); for (const id of CYCLEWAYS) for (const q of thick(line(ways.get(id)!), 2.4)) paint(q, C.CYCLE, o => o !== C.ASPHALT && o !== C.LINE && o !== C.POND);
     // some gardens have a pool
     homes.forEach((h, k) => {
       const s = h.id % 1000003;
@@ -950,7 +951,7 @@ export async function buildScene() {
   // yachts and tour boats along both banks of the Aksu
   for (const w of tagged) if (closed(w) && natural(w) && area(ring(w)) > 20000 && ring(w).some(q => q[0] > 18150 && q[1] < 7600)) walk([...ring(w), ring(w)[0]], 13, 5, (x, y, dx, dy, at) => {
     const s = Math.round(at) + 9100, l = 8 + hash(s, 28) * 12;
-    if (x > 18100 && y < 8200 && hash(s, 29) < 0.62) boat(x - dy * (l * 0.16 + 2.2), y + dx * (l * 0.16 + 2.2), [dx, dy], l, s);
+    if (x > 18100 && x < 18700 && y < 8200 && hash(s, 29) < 0.62) boat(x - dy * (l * 0.16 + 2.2), y + dx * (l * 0.16 + 2.2), [dx, dy], l, s);
   });
 
   // ---- green -------------------------------------------------------------------------------------------
@@ -1187,7 +1188,7 @@ export async function buildScene() {
   // people, where people walk
   for (const [gx, gy] of lattice(5.9)) {
     const k = Math.round(gx * 10) * 5167 + Math.round(gy * 10), x = gx + hash(k, 43) * 5.9, y = gy + hash(k, 44) * 5.9, c = classAt(x, y), v = hash(k, 45);
-    if (v > (c === C.QUAY || c === C.PAVE || c === C.MARBLE ? 0.5 : c === C.COBBLE ? 0.35 : c === C.PATH || c === C.SAND || c === C.WOOD ? 0.25 : c === C.SHINGLE ? 0.07 : c === C.SIDEWALK ? 0.12 : 0) * (x < -5900 && rural(x, y) ? 0.03 : 1) || !clear(x, y, 0.6) || (c === C.SIDEWALK && Math.hypot(x + 5930, y + 8160) < 420)) continue;   // nobody walks round the junction
+    if (v > (c === C.QUAY || c === C.PAVE || c === C.MARBLE ? 0.5 : c === C.COBBLE ? 0.35 : c === C.PATH || c === C.SAND || c === C.WOOD ? 0.25 : c === C.SHINGLE ? 0.07 : c === C.SIDEWALK ? 0.12 : 0) * (x < -5900 && rural(x, y) ? 0.03 : wild(x) && y < 10700 && (x < 21000 || !resort(x, y)) ? 0.02 : 1) || !clear(x, y, 0.6) || (c === C.SIDEWALK && Math.hypot(x + 5930, y + 8160) < 420)) continue;   // nobody walks round the junction
     person(x, y, k);
   }
 

@@ -74,8 +74,12 @@ export class Clouds {
   /** How far to move something at (x, y) to bring it out from under the clouds. */
   way(x: number, y: number): [number, number] {
     if (this.clear(x, y)) return [0, 0];
+    const { rim } = this.#map;
     let best = Infinity, to: [number, number] = [0, 0];
-    for (const q of this.#ring) { const d = (q.x - x) ** 2 + (q.y - y) ** 2; if (d < best) { best = d; to = [q.x - x, q.y - y]; } }
+    for (let i = 0, j = rim.length - 1; i < rim.length; j = i++) {   // the nearest point of the edge itself, so that one slides along it
+      const [ax, ay] = rim[j], ex = rim[i][0] - ax, ey = rim[i][1] - ay, t = Math.max(0, Math.min(1, ((x - ax) * ex + (y - ay) * ey) / (ex * ex + ey * ey || 1))), dx = ax + ex * t - x, dy = ay + ey * t - y, d = dx * dx + dy * dy;
+      if (d < best) { best = d; to = [dx, dy]; }
+    }
     return to;
   }
 

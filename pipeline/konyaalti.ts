@@ -7,7 +7,7 @@ import { area, centroid, disc, hash, offset, thick, walk } from "./grid.ts";
 import type { Shore } from "./kordon.ts";
 import { olbiaBeach } from "./olbia.ts";
 import { pick } from "./props.ts";
-import { beachy, C, jetty, Roof, Tex, Wall } from "./shapes.ts";
+import { beachy, C, jetty, Roof, Tex, Wall, wild } from "./shapes.ts";
 
 const RED = 0xb5242c, SEATS = 0xd02f35;
 
@@ -92,7 +92,7 @@ export function seaside({ add, box, heightAt, coast, classAt, coastAt, paint, pe
   walk(coast, 3.5, 0, (x, y, dx, dy, at) => {
     if (beachy(x, y) < 1 || !inGrid(x, y) || jetty(x, y)) return;
     const hotels = x > 13150 && x < 18330, ground = x > 0 || y < -9700 ? C.SAND : C.SHINGLE;   // in front of the hotels one club follows another
-    const n: P = [-dy, dx], s = Math.round(at / 3.5), club = Math.floor(at / CLUB), off = at % CLUB, theme = hash(club, 220) * (hotels ? 0.5 : x > 0 ? 0.9 : 1), [one, two] = clubs[Math.floor(hash(club, 221) * clubs.length)];
+    const n: P = [-dy, dx], s = Math.round(at / 3.5), club = Math.floor(at / CLUB), off = at % CLUB, theme = wild(x) ? 1 : hash(club, 220) * (hotels ? 0.5 : x > 0 ? 0.9 : 1), [one, two] = clubs[Math.floor(hash(club, 221) * clubs.length)];
     const to = (o: number): P => [x + n[0] * o, y + n[1] * o], own = resort(...to(24)), known = own || shore.zone(...to(12)) > 1 || olbiaBeach(...to(12)) || beachparkSand(...to(12)) || bogacayBar(...to(18));   // clubs, towers and palms are placed by hand there
     // a boarded walk down to the water between two clubs
     if (off < 3.5 && theme < 0.55 && !known) { for (const q of thick([to(9), to(78)], 2, false)) paint(q, C.WOOD, o => o === ground); return; }
@@ -105,7 +105,7 @@ export function seaside({ add, box, heightAt, coast, classAt, coastAt, paint, pe
           for (const e of [-1.4, 1.4]) box(px + dx * e, py + dy * e, [dx, dy], 0.2, 0.2, b, b + 2.1, { wc: 0xe9e4da, rc: 0xe9e4da });
         } else shade(px, py, (Math.floor(o / 5.4) & 1) ? one : two, k);
         for (const e of [-1, 1]) box(px + dx * e * 0.95 - n[0] * 0.5, py + dy * e * 0.95 - n[1] * 0.5, n, 1.95, 0.68, b, b + 0.42, { wc: 0xe3ddd0, rc: v < 0.25 ? pick([0xd9482f, 0x2f7f8f, 0xf0c33c, 0xe58fa8], v * 4) : theme < 0.36 ? 0xf6f4ee : 0x8fc0dc });
-      } else if (v < (o < 40 ? 0.17 : 0.06)) {   // the free beach: towels and shades wherever
+      } else if (v < (wild(x) ? 0.002 : o < 40 ? 0.17 : 0.06)) {   // the free beach: towels and shades wherever
         const qx = px + (hash(k, 223) - 0.5) * 3.4, qy = py + (hash(k, 224) - 0.5) * 4;
         box(qx, qy, [Math.cos(v * 60), Math.sin(v * 60)], 1.9, 0.9, b, b + 0.12, { wc: 0xe3ddd0, rc: pick([0xd9482f, 0x2f7fb0, 0xf0c33c, 0x4f9a6a, 0xe58fa8, 0xf4f2ea, 0x8a4fa8], hash(k, 225)) });
         if (v < 0.08) shade(qx + 1.3, qy + 0.6, pick([0xd9482f, 0x2f7fb0, 0xf0c33c, 0xf4f2ea, 0x4f9a6a], hash(k, 226)), k); else if (v < 0.13) person(qx + 1.4, qy, k);
@@ -116,6 +116,7 @@ export function seaside({ add, box, heightAt, coast, classAt, coastAt, paint, pe
       for (const e of [-0.8, 0.8]) for (const f of [-0.8, 0.8]) box(px + e, py + f, [1, 0], 0.25, 0.25, b, b + 2.6, { wc: 0xf4f4f0, rc: 0xf4f4f0 });
       box(px, py, n, 2.4, 2.4, b + 2.5, b + 4.5, { wc: 0xd3202a, rc: 0xf0c33c, roof: Roof.HIP, slope: 0.4 });
     }
+    if (wild(x)) return;
     // bathers, a few on something that floats, and the line of buoys that keeps boats out
     for (let k = 0; k < 3; k++) {
       const h = s * 7 + k, o = -(3 + hash(h, 227) ** 1.6 * 40), [px, py] = to(o);
@@ -129,7 +130,7 @@ export function seaside({ add, box, heightAt, coast, classAt, coastAt, paint, pe
   });
   // pedal boats drawn up in groups
   walk(coast, 310, 140, (x, y, dx, dy, at) => {
-    if (beachy(x, y) < 1 || !inGrid(x, y)) return;
+    if (beachy(x, y) < 1 || !inGrid(x, y) || wild(x) || (x > 21200 && resort(x - dy * 9, y + dx * 9))) return;   // Belek's hotels bring their own
     for (let k = 0; k < 6; k++) { const px = x + dx * k * 2.6 - dy * 6, py = y + dy * k * 2.6 + dx * 6, b = heightAt(px, py), c = [0xf0c33c, 0x2f8fc0, 0xd23b2e][(k + Math.round(at)) % 3]; if (coastAt(px, py) > 2) { box(px, py, [-dy, dx], 3, 1.6, b, b + 0.6, { wc: c, rc: c }); box(px - dy * 0.3, py + dx * 0.3, [dx, dy], 1.3, 0.8, b + 0.6, b + 1.1, { wc: 0xf4f4f0, rc: 0xf4f4f0 }); } }
   });
 }

@@ -68,6 +68,7 @@ export function parcels(cls: Uint8Array, q: Parcels) {
     if (c !== q.court && c !== q.plot) continue;
     const j = (iy >> 1) * w + (ix >> 1), k = owner[j];
     if (far[j] > reach || k === q.nobody) { if (c === q.plot) cls[i] = q.field; continue; }
+    if (kinds[k] === q.field) { cls[i] = q.field; continue; }   // a house in the open, without a yard
     const border = far[j] > 20 && ((owner[j + 1] !== k && far[j + 1] < reach) || (owner[j + w] !== k && far[j + w] < reach));
     if (border) { cls[i] = q.fence; continue; }
     const front = (street[cls[i + 2]] | street[cls[i - 2]] | street[cls[i + 2 * GW]] | street[cls[i - 2 * GW]]) !== 0;

@@ -795,6 +795,7 @@ function groundColor(k: number, x: number, y: number, h: number): number {
     case C.TARMAC: return grain < 0.05 ? 0x7d8286 : noise(x / 9, y / 9, 768) > 0.68 ? 0x82878b : 0x888d91;
     case C.SIGNAL: return 0xc8473c;
     case C.LOOSE: { const g = fbm(x / 17, y / 17, 772), t = noise((x + y * 0.4) / 2.2, (y - x * 0.4) / 40, 773); return grain < 0.03 ? 0xa8977a : g > 0.7 ? (grain < 0.3 ? 0xbfad8b : 0xc6b594) : g < 0.32 ? 0xd6c8ac : t > 0.8 ? 0xc3b291 : grain < 0.2 ? 0xc8b897 : 0xcfc0a1; }   // bare earth, driven over
+    case C.GREEN: return grain < 0.2 ? 0x9cc65e : 0xa6d068;
     case C.MOWN: { const g = fbm(x / 9, y / 9, 769); return g > 0.66 ? 0x8fb552 : (Math.floor((x * 0.9154 + y * 0.4026) / 2.4) & 1) === 0 ? (grain < 0.2 ? 0x63983a : 0x6fa542) : grain < 0.2 ? 0x74a944 : 0x7eb34c; }
     case C.RUNWAY: { const a = x * -0.4026 + y * 0.9154, b = x * 0.9154 + y * 0.4026; return grain < 0.06 ? 0xa39f95 : noise(a / 60, b / 2.2, 761) > 0.7 ? 0xa8a49a : fbm(a / 40, b / 12, 770) > 0.58 ? 0xaca89d : 0xb3aea3; }
     case C.RUT: { const a = x * -0.4026 + y * 0.9154, b = x * 0.9154 + y * 0.4026, w = noise(a / 26, b / 0.8, 762); return w > 0.6 ? 0x55555a : w > 0.36 ? (grain < 0.2 ? 0x66666a : 0x707073) : 0x8b8882; }

@@ -1,5 +1,5 @@
 // How far the drawing goes. In the west it is the whole district of Konyaaltı, up into the Beydağları, then all of Muratpaşa
-// with the airport and five kilometres of Kepez and Aksu round it, two kilometres round the Expo grounds beyond it and round the university, the districts along their borders as OpenStreetMap has them; the built-up part of Kepez, up to where Varsak ends and the glasshouses begin; from there east a band along the coast, and from Kundu the road to Kadriye with a kilometre round The Land of Legends. Beyond the edge there are only clouds. Local metres.
+// with the airport and five kilometres of Kepez and Aksu round it, two kilometres round the Expo grounds beyond it and round the university, the districts along their borders as OpenStreetMap has them; the built-up part of Kepez, up to where Varsak ends and the glasshouses begin; from there east a band along the coast, and past the Aksu all of the shore to Belek's hotels, with the villages and the fields behind the pine woods, as far as a kilometre round The Land of Legends in Kadriye. Beyond the edge there are only clouds. Local metres.
 import { GX, GY, inland, type P, SPAN_X, SPAN_Y } from "./geo.ts";
 import { clamp, inside } from "./grid.ts";
 
@@ -26,36 +26,30 @@ export const CAMPUS = around([[-6269, -1657], [-5124, -2524], [-3430, -1753], [-
 export const EXPO = around([[9559, 14127], [9852, 13577], [10946, 14070], [11276, 14233], [11265, 14429], [11106, 14738]], 2000);
 /** The Land of Legends in Kadriye with its car parks, its outermost corners, and a kilometre out from its fence. */
 export const LEGENDS = around([[23240, 12175], [23985, 12060], [24010, 12180], [23640, 12770], [23305, 13092], [23130, 13250], [22990, 13085], [23050, 12640]], 1000);
-/** The road there from the end of Kundu's tourism road, over the Aksu and along the pine woods, and how far to either side of it the map goes: farther on the right where it runs beside the Aksu, to take in the other bank. */
-export const ROAD: P[] = [[17950, 7020], [17900, 7980], [18200, 8690], [18460, 8890], [18620, 9210], [19150, 9660], [19620, 10140], [20060, 10700], [20480, 10960], [21160, 11040], [21600, 11345], [22260, 11850], [23000, 12100]], BESIDE = 330, BANK = [330, 900, 620];
-/** A strip along a line; to its right it may be wider at the first points. */
-const strip = (l: P[], half: number, right: number[]): P[] => { const side = (s: 1 | -1) => l.map(([x, y], i): P => { const a = l[Math.max(0, i - 1)], b = l[Math.min(l.length - 1, i + 1)], d = Math.hypot(b[0] - a[0], b[1] - a[1]), w = s * (s > 0 ? right[i] ?? half : half); return [Math.round(x + ((b[1] - a[1]) / d) * w), Math.round(y - ((b[0] - a[0]) / d) * w)]; }); return [...side(1), ...side(-1).reverse()]; };
-export const TO_LEGENDS = strip(ROAD, BESIDE, BANK);
+/** From the end of Kundu to Belek: the pine woods between the Aksu and the Acısu, the golf courses and hotels on the shore, and inland the villages of Kumköy and Çakallık. Counter-clockwise, the sea left open. */
+export const BELEK: P[] = [[17600, 0], [25190, 0], [25190, 11600], [24800, 12200], [22400, 13200], [21950, 13300], [21200, 12450], [20250, 11900], [19200, 11300], [18500, 10500], [17750, 9400], [17450, 8300], [17600, 7000]];
 /** Where the coastal band ends in the east, past the Aksu's mouth. */
 const END = 18900;
 /** Everything drawn west of the coastal band, with a stretch of sea far enough out that its other sides never matter. South of the cape the line keeps off the next district's shore. */
 const WEST: P[] = [[-3500, 1330], [-3750, -200], ...BORDER, [-3300, -17450], [2400, -21900], [6600, -33000], [9000, -60000], [40000, -60000], [40000, 1330]];
-/** Where the clouds begin over the open sea, from the cape round to the Aksu. */
-export const SEAWARD: P[] = [[-3300, -17450], [-2300, -18100], [-1700, -17300], [-2500, -14500], [-3000, -12000], [-2700, -9000], [-2300, -6500], [-1500, -4300], [-300, -2900], [2500, -2900], [6300, -3000], [9800, -900], [13800, 2100], [18900, 5000]];
+/** Where the clouds begin over the open sea, from the cape round to Belek. */
+export const SEAWARD: P[] = [[-3300, -17450], [-2300, -18100], [-1700, -17300], [-2500, -14500], [-3000, -12000], [-2700, -9000], [-2300, -6500], [-1500, -4300], [-300, -2900], [2500, -2900], [6300, -3000], [9800, -900], [13800, 2100], [18900, 4800], [21600, 6600], [23700, 7800], [25190, 8600]];
 /** Round the airport and the Expo grounds, from the coastal band to Kepez. */
 const EAST = (() => {
   const free = (p: P[], q: P[]) => { const k = p.findIndex((v, i) => !inside(q, ...v) && inside(q, ...p.at(i - 1)!)), l = [...p.slice(k), ...p.slice(0, k)]; return l.filter(v => !inside(q, ...v)); };   // from where it leaves the other to where it enters it
   const west = free(ROUND, EXPO), k = west.findIndex(p => p[0] < 600 || p[1] < 3700), east = west.filter(([x, y], i) => i > k && x > 6000 && y > 5150);
   return [...east, ...free(EXPO, ROUND), ...west.slice(0, k)];
 })();
-/** From the map's old end at the Aksu's mouth out along the road to Kadriye, round the park and back. */
-const BELEK = (() => {
-  const n = ROAD.length, right = TO_LEGENDS.slice(0, n), left = TO_LEGENDS.slice(n), out = (p: P) => !inside(LEGENDS, ...p), k = LEGENDS.findIndex((p, i) => !inside(TO_LEGENDS, ...p) && inside(TO_LEGENDS, ...LEGENDS.at(i - 1)!)), round = [...LEGENDS.slice(k), ...LEGENDS.slice(0, k)].filter(p => !inside(TO_LEGENDS, ...p));
-  return [[END, 8130] as P, ...right.filter(p => p[1] > 8130 && out(p)), ...round, ...left.filter(p => p[1] > inland(p[0]) + 60 && out(p))];
-})();
+/** From the sea off Belek up round the park, and back along the fields to Kundu. */
+const HOMEWARD = (() => { const k = LEGENDS.findIndex((p, i) => !inside(BELEK, ...p) && inside(BELEK, ...LEGENDS.at(i - 1)!)); return [BELEK[2], ...[...LEGENDS.slice(k), ...LEGENDS.slice(0, k)].filter(p => !inside(BELEK, ...p)), ...BELEK.slice(6, 12)]; })();
 /** The edge as the clouds follow it: a closed line, counter-clockwise. */
-export const RIM: P[] = [...BORDER.slice(39), ...SEAWARD, ...BELEK, [17500, 7420], [16000, 6560], [14500, 5460], [13720, 5095], ...EAST, ...KEPEZ_EDGE];
+export const RIM: P[] = [...BORDER.slice(39), ...SEAWARD, ...HOMEWARD, [17500, 7420], [16000, 6560], [14500, 5460], [13720, 5095], ...EAST, ...KEPEZ_EDGE];
 
 const MARGIN = 130;   // the border itself still lies clear
 /** Metres past the edge of what is drawn; negative inside. */
 export function beyond(x: number, y: number): number {
   const city = y > -5000 && x > -10700 ? Math.min(off(MURATPASA, x, y), off(KEPEZ, x, y), off(ROUND, x, y), off(EXPO, x, y), off(CAMPUS, x, y)) : Infinity;
-  if (x > 17000) return Math.min(off(LEGENDS, x, y), off(TO_LEGENDS, x, y), Math.max(y - inland(x), x - END));
+  if (x > 17000) return Math.min(off(LEGENDS, x, y), off(BELEK, x, y), Math.max(y - inland(x), x - END));
   return Math.min(city, x > -3500 ? Math.max(y - inland(x), y < -17000 ? off(WEST, x, y) : -1e4) : off(WEST, x, y));
 }
 function off(p: P[], x: number, y: number): number {
