@@ -4,12 +4,5 @@ dist
 .DS_Store
 # whose account the site is published from
 .env
-# drawn by `npm run render`: gigabytes of tiles
+# the map: gigabytes of tiles
 public/data
-data/sections
-data/next
-# downloaded by `npm run fetch`, but for the files the drawing refers to by number; what was measured on satellite images stays where it is (pipeline/measured.ts)
-data/raw/*
-!data/raw/extra-buildings.json
-!data/raw/heights.json
-!data/raw/boulevard-storeys.json
