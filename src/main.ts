@@ -36,11 +36,11 @@ const DRIVEN = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "w", 
 const TRICKS: Record<string, Trick> = { q: "left", e: "right", " ": "loop" };   // by their keys
 const FIRST = [21504, 6218];   // the zero point of the first drawing: positions in links are measured as if it were still there
 
-/** What was chosen in the settings, kept from one visit to the next. `judged`: whether this computer keeps up with the blur has been found out, or the blur was chosen by hand. */
-interface Settings { mini: boolean; tilt: boolean; judged: boolean; crash: boolean; sound: boolean; lang: Lang; plane: PlaneId; colour: number | null; car: CarId; paint: number | null; route: RouteId; jet: JetId; livery: number | null }
+/** What was chosen in the settings, kept from one visit to the next. `judged`: whether this computer keeps up with the blur has been found out, or the blur was chosen by hand. `strength`: of the blur, in percent. */
+interface Settings { mini: boolean; tilt: boolean; strength: number; judged: boolean; crash: boolean; sound: boolean; lang: Lang; plane: PlaneId; colour: number | null; car: CarId; paint: number | null; route: RouteId; jet: JetId; livery: number | null }
 const STORE = "tinyantalya";
 function remembered(): Settings {
-  const plain: Settings = { mini: true, tilt: true, judged: false, crash: true, sound: true, lang: "tr", plane: "seaplane", colour: null, car: "t10x", paint: null, route: "campus", jet: "kaan", livery: null };
+  const plain: Settings = { mini: true, tilt: true, strength: 50, judged: false, crash: true, sound: true, lang: "tr", plane: "seaplane", colour: null, car: "t10x", paint: null, route: "campus", jet: "kaan", livery: null };
   try { const s = { ...plain, ...JSON.parse(localStorage.getItem(STORE) ?? "{}") as Partial<Settings> }; if (!known(PLANES, { id: s.plane, colour: s.colour })) Object.assign(s, { plane: plain.plane, colour: null }); if (!known(CARS, { id: s.car, colour: s.paint })) Object.assign(s, { car: plain.car, paint: null }); if (!known(JETS, { id: s.jet, colour: s.livery })) Object.assign(s, { jet: plain.jet, livery: null }); if (!ROUTE_IDS.includes(s.route)) s.route = plain.route; return s; } catch { return plain; }   // a browser may forbid storage
 }
 
@@ -234,13 +234,15 @@ async function start() {
     Object.assign(settings, change);
     try { localStorage.setItem(STORE, JSON.stringify(settings)); } catch { /* chosen for this visit only */ }
     $("minimap").hidden = !settings.mini;
-    for (const [name, value] of [["mini", settings.mini ? "on" : "off"], ["tilt", settings.tilt ? "on" : "off"], ["crash", settings.crash ? "on" : "off"], ["sound", settings.sound ? "on" : "off"], ["lang", settings.lang]]) document.querySelector<HTMLInputElement>(`#settings input[name="${name}"][value="${value}"]`)!.checked = true;
+    for (const [name, value] of [["mini", settings.mini ? "on" : "off"], ["tilt", settings.tilt ? "on" : "off"], ["crash", settings.crash ? "on" : "off"], ["sound", settings.sound ? "on" : "off"], ["lang", settings.lang]]) document.querySelector<HTMLInputElement>(`.settings input[name="${name}"][value="${value}"]`)!.checked = true;
+    { const s = $("strength") as HTMLInputElement; s.value = String(settings.strength); s.style.setProperty("--at", String((settings.strength - Number(s.min)) / (Number(s.max) - Number(s.min)))); }
     for (const id of ["sound", "duelSound"]) { $(id).setAttribute("aria-pressed", String(settings.sound)); $(id).querySelector("use")!.setAttribute("href", settings.sound ? "#i-sound" : "#i-mute"); }
     if (duel) duel.sound = settings.sound && !choosing() && !jets.open; if (race) race.sound = settings.sound && !board.open;
     if (document.documentElement.lang !== settings.lang) { speak(settings.lang); names(); board.fill(); }
     touch();
   };
-  $("settings").addEventListener("change", e => { const { name, value } = e.target as HTMLInputElement; apply(name === "lang" ? { lang: value as Lang } : { [name]: value === "on", ...(name === "tilt" && { judged: true }) }); });
+  $("settings").addEventListener("change", e => { const { name, value } = e.target as HTMLInputElement; apply(name === "lang" ? { lang: value as Lang } : { [name]: value === "on" }); });
+  $("tilt").addEventListener("input", e => { const { type, value } = e.target as HTMLInputElement; apply({ judged: true, ...(type === "range" ? { tilt: true, strength: Number(value) } : { tilt: value === "on" }) }); });   // who sets its strength wants to see it
   const flown = () => ({ id: settings.plane, colour: settings.colour }), driven = () => ({ id: settings.car, colour: settings.paint }), armed = () => ({ id: settings.jet, colour: settings.livery });
   const hangar = setupChooser("hangar", PLANES, flown, p => { apply({ plane: p.id, colour: p.colour }); hangar.fill(); void flight?.then(f => f.wear(p), () => {}); }, (id, colour, wide, high) => plane?.portrait(id, colour, wide, high, app.renderer));
   const board = setupBoard(route => { apply({ route }); toBoard(); });
@@ -248,13 +250,13 @@ async function start() {
   // the fighters are chosen before the fight, and may be changed in it
   const [squadron, jets] = ["squadron", "jets"].map(name => setupChooser(name, JETS, armed, p => { apply({ jet: p.id, livery: p.colour }); squadron.fill(); jets.fill(); void arena?.then(d => d.wear(p), () => {}); }, (id, colour, wide, high) => duel?.portrait(id, colour, wide, high, app.renderer)));
   const pins = (on: boolean) => { $("pins").setAttribute("aria-pressed", String(on)); $("marks").hidden = !on; };
-  const side = (which: "games" | "about" | "settings" | null) => { for (const [panel, button] of [["games", "play"], ["about", "info"], ["settings", "set"]]) { $(panel).hidden = panel !== which; $(button).setAttribute("aria-expanded", String(panel === which)); } };   // one at a time
+  const side = (which: "games" | "about" | "tilt" | "settings" | null) => { for (const [panel, button] of [["games", "play"], ["about", "info"], ["tilt", "lens"], ["settings", "set"]]) { $(panel).hidden = panel !== which; $(button).setAttribute("aria-expanded", String(panel === which)); } };   // one at a time
   /** On a phone the tools are folded away behind a button. */
   const menu = (on: boolean) => $("menu").setAttribute("aria-expanded", String(on)), unfolded = () => $("menu").getAttribute("aria-expanded") === "true";
   $("menu").onclick = () => { if (unfolded()) side(null); menu(!unfolded()); };
   addEventListener("pointerdown", e => { if (unfolded() && !(e.target as Element).closest("#menu, #tools, .side")) { side(null); menu(false); } }, true);
   $("in").onclick = () => zoomStep(1.6); $("out").onclick = () => zoomStep(1 / 1.6); $("home").onclick = home;
-  $("night").onclick = () => setNight(!dark); $("pins").onclick = () => pins(!!$("marks").hidden); $("info").onclick = () => side($("about").hidden ? "about" : null); $("set").onclick = () => side($("settings").hidden ? "settings" : null); $("setClose").onclick = () => { side(null); $("set").focus(); }; $("play").onclick = () => side($("games").hidden ? "games" : null); $("gamesClose").onclick = () => { side(null); $("play").focus(); };
+  $("night").onclick = () => setNight(!dark); $("pins").onclick = () => pins(!!$("marks").hidden); $("info").onclick = () => side($("about").hidden ? "about" : null); $("lens").onclick = () => side($("tilt").hidden ? "tilt" : null); $("tiltClose").onclick = () => { side(null); $("lens").focus(); }; $("set").onclick = () => side($("settings").hidden ? "settings" : null); $("setClose").onclick = () => { side(null); $("set").focus(); }; $("play").onclick = () => side($("games").hidden ? "games" : null); $("gamesClose").onclick = () => { side(null); $("play").focus(); };
   $("night").addEventListener("pointerenter", () => { if (!dark && looked) ahead.want(lights.ahead(...looked, false)); });   // about to be wanted
   $("cardClose").onclick = () => { $("card").hidden = true; };
   $("fly").onclick = () => { side(null); void takeOff(); }; $("land").onclick = land;
@@ -443,7 +445,7 @@ async function start() {
       if (night > 0) lights.update(area, level, density >= 1, false); else lights.hide();
       lights.view.alpha = night;
       [lit.tint, clouds.view.tint] = [NIGHT, CLOUDS].map(t => t.reduce((c, v) => (c << 8) | Math.round(255 + (v - 255) * night), 0));
-      lens.set(blur, innerHeight);
+      lens.set(blur * settings.strength / 100, innerHeight);
       world.scale.set(view.s);
       const r = app.renderer.resolution;
       const jolt = Math.max(plane?.craft.crash.shake ?? 0, duel && !paused ? Math.max(duel.shake, duel.me.crash.shake) : 0), shaken = () => (jolt ? (Math.random() - 0.5) * 22 * jolt ** 2 : 0);

@@ -2,7 +2,7 @@
 // above and below it blurs little by little towards the edges. The band belongs to the screen: the map moves under it.
 import { type Container, defaultFilterVert, Filter, GlProgram, type Rectangle, UniformGroup } from "pixi.js";
 
-const BLUR = 9;   // how far it reaches at the screen's edges, in CSS pixels
+const BLUR = 18;   // how far it reaches at the screen's edges at its strongest, in CSS pixels
 const SHARP = 0.22, FULL = 0.5;   // parts of the screen's height from its middle: sharp up to here, blurred most from there on
 
 const FRAGMENT = `
@@ -39,7 +39,7 @@ export class TiltShift {
     });
   }
 
-  /** From 0, off and free of cost, to 1. */
+  /** From 0, off and free of cost, to 1, as strong as it gets. */
   set(amount: number, height: number) {
     for (const { uniforms } of this.#passes) { uniforms.uniforms.uBlur = BLUR * amount; uniforms.uniforms.uHeight = height; }
     if (amount > 0 !== !!this.#stage.filters?.length) this.#stage.filters = amount > 0 ? this.#passes.map(p => p.filter) : [];
