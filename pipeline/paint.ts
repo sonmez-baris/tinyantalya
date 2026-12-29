@@ -53,6 +53,10 @@ function wallColor(s: Prism, u: number, v: number, len: number, high: number, fa
       if (s.floor === 4 && v > high * 0.3 && v < high * 0.3 + 1.9 && u > 1 && u < len - 1 && Math.abs((u % 3.6) - 1.8) < 0.5) { shine = 0xc98a3a; return 0x3a3f49; }
       return mul(c, 0.9 + hash(row, brick, seed) * 0.16);
     }
+    case Wall.TRAVERTINE: {   // long slabs in courses, each a shade of its own, streaks running along them
+      const row = Math.floor(v / 0.72), slab = Math.floor(u / 2.4 + hash(row, seed & 63) * 3);
+      return v % 0.72 < 0.16 ? mul(c, 0.93, 0.92, 0.9) : mul(c, 0.94 + hash(row, slab, seed) * 0.12 - (hash(row, Math.floor(u / 0.8), 77) < 0.16 ? 0.04 : 0));
+    }
     case Wall.ARCHES: {
       const bay = Math.abs(((u + 0.35) % 5.65) - 2.85), n = Math.floor((u + 0.35) / 5.65);
       if (n < 3 && (v < 4.6 ? bay < 1.9 : bay * bay + (v - 4.6) ** 2 < 3.6)) { shine = 0x8a5a26; return v < 1 ? 0x8d7a62 : 0x4a4650; }

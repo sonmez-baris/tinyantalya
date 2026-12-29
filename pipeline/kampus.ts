@@ -83,8 +83,6 @@ const SHEDS: [number, number, number, number, number, number][] = [[-3988, -1587
 /** The new hospital of 900 beds, a concrete frame in 2026: blocks as middle, length, width and floors poured, square to its grid. */
 const SITE: P[] = [[-3990, -440], [-3885, -362], [-3850, -392], [-3812, -440], [-3768, -520], [-3835, -572], [-3862, -600], [-3915, -590], [-3950, -552], [-3990, -470]];
 const FRAMES: [number, number, number, number, number, number][] = [[-3916, -433, 118, 51, 5, 0x6b655e], [-3926, -483, 30, 33, 4, 0xd3cec2], [-3903, -524, 50, 47, 3, 0x6f6a63], [-3846, -527, 50, 24, 4, 0xd9d4c8], [-3868, -470, 62, 66, 1, 0xc6bca9], [-3885, -555, 36, 20, 1, 0xb9b2a4]];
-/** Architecture's own building, a frame as well. */
-const UNFINISHED = 1148058460;
 
 // Olbia: Cengiz Bektaş's market street of 1999, tiled roofs on stone walls along a channel, with a theatre at its end
 const TILED: P[][] = [[[-4149.6, -1108.7], [-4130.2, -1110.6], [-4117.2, -1114.3], [-4110.7, -1119.8], [-4106.1, -1117], [-4109.8, -1110.6], [-4118.1, -1104.1], [-4127.4, -1105.9], [-4140.4, -1105], [-4150.6, -1101.9]], [[-4152.4, -1124.4], [-4142.2, -1126.3], [-4126.5, -1132.8], [-4106.1, -1144.8], [-4103.3, -1137.4], [-4120.9, -1130], [-4139.4, -1119.8], [-4152.4, -1118]], [[-4105.2, -1122.6], [-4090.4, -1127.2], [-4074.6, -1132.8], [-4070.9, -1125.4], [-4088.5, -1119.8], [-4104.3, -1115.2]], [[-4102.4, -1141.1], [-4089.4, -1144.8], [-4086.7, -1137.4], [-4101.5, -1132.8]], [[-4086.7, -1148.5], [-4066.3, -1155], [-4049.6, -1158.7], [-4046.9, -1152.2], [-4058.9, -1147.6], [-4085.7, -1141.1]], [[-4069.1, -1123.5], [-4060.7, -1128.5], [-4057, -1121.7], [-4051.5, -1115.2], [-4041.9, -1109.6], [-4042.2, -1096.7], [-4055.2, -1098.5], [-4066.3, -1105.9], [-4071.9, -1115.2]], [[-4036.7, -1109.6], [-4027.4, -1119.8], [-4025.6, -1131.9], [-4009.8, -1132.8], [-4010.7, -1118.9], [-4018.1, -1107.8], [-4027.4, -1100.4], [-4036.7, -1100.4]], [[-4013, -1146.7], [-3987.6, -1148.9], [-3987.6, -1142], [-4012.6, -1138.3]], [[-4033.9, -1172.6], [-4029.3, -1188.3], [-4014.4, -1192], [-4014.4, -1183.7], [-4023.7, -1172.6], [-4030.2, -1158.7], [-4035.7, -1155.9]]];
@@ -95,10 +93,10 @@ const STAGE: P = [-3960.4, -1116.7], OLBIA: P[] = [[-4156, -1098], [-4070, -1090
 
 const ROUND: P = [-4123.7, -973.3], TENT: P = [-4597.5, -1109];   // the round square between library and rectorate; the students' white tent
 const LOTS: P[][] = [[[-4322, -685], [-4257, -652], [-4355, -618]], [[-4177, -637], [-4167, -614], [-4188, -590], [-4232, -621]], [[-4272, -499], [-4249, -494], [-4284, -440], [-4298, -449]], [[-4010, -1641], [-3989, -1634], [-4028, -1544], [-4053, -1555]], [[-4979, -1821], [-4938, -1809], [-4950, -1744], [-5003, -1756]]];
-const SQUARES: P[][] = [[[-4969, -2030], [-4930, -2036], [-4919, -2010], [-4921, -1984], [-4936, -1979], [-4945, -1991], [-4960, -1999]], [[-5216, -1734], [-5187, -1716], [-5111, -1672], [-5116, -1659], [-5194, -1704], [-5226, -1718]]];
+const SQUARES: P[][] = [[[-5216, -1734], [-5187, -1716], [-5111, -1672], [-5116, -1659], [-5194, -1704], [-5226, -1718]]];
 const SAND: P[] = [[-4814, -1470], [-4777, -1449], [-4799, -1410], [-4837, -1432]], RED: P[] = [[-4400, -704], [-4392, -700], [-4412, -668], [-4425, -672]], LANES: P[] = [[-4453, -577], [-4440, -600], [-4409, -580], [-4420, -557], [-4441, -522], [-4466, -534]];
 /** Curved walks the map lacks. */
-const WALKS: P[][] = [[[-5207, -1507], [-5213, -1531], [-5207, -1554], [-5185, -1567], [-5180, -1581], [-5171, -1591]], [[-5176, -1516], [-5188, -1534], [-5178, -1561], [-5182, -1588]], [[-5185, -1588], [-5169, -1577], [-5150, -1573]], [[-5167, -1611], [-5150, -1634], [-5112, -1656]], [[-5150, -1634], [-5155, -1670]], [[-4923, -2010], [-4904, -1991], [-4936, -1979]], [[-4921, -2028], [-4897, -2037], [-4852, -2049]], [[-4915, -2018], [-4886, -2002]]];
+const WALKS: P[][] = [[[-5207, -1507], [-5213, -1531], [-5207, -1554], [-5185, -1567], [-5180, -1581], [-5171, -1591]], [[-5176, -1516], [-5188, -1534], [-5178, -1561], [-5182, -1588]], [[-5185, -1588], [-5169, -1577], [-5150, -1573]], [[-5167, -1611], [-5150, -1634], [-5112, -1656]], [[-5150, -1634], [-5155, -1670]]];
 const CIRCLE: P = [-5168, -1600], GARDEN: P = [-5250, -2087];
 /** The ready-mixed concrete plant west of the language school. */
 const PLANT: P[] = [[-5452, -1770], [-5455, -1850], [-5400, -1890], [-5345, -1915], [-5312, -1893], [-5340, -1830], [-5385, -1765]];
@@ -113,7 +111,7 @@ const MAZE: P = [-3470.4, -1635.4];
 const MOUND: P = [-3775, -578];
 
 /** Ways of OpenStreetMap drawn here instead, in parts or where they stand now. */
-export const REPLACED_CAMPUS = [543976474, 543977437, 757696944, 748815730, UNFINISHED, 432403610, 432403611, 846418472];
+export const REPLACED_CAMPUS = [543976474, 543977437, 757696944, 748815730, 432403610, 432403611, 846418472];
 const CLEARED: P[][] = [...HALLS.map(h => offset(h.p, 2.5)), offset(SITE, 4), OLBIA, SAND, disc(...TENT, 19, 16), [[-4035, -1262], [-3931, -1216], [-3889, -1269], [-3814, -1426], [-3899, -1484], [-3967, -1380]], disc(-5083, -2292, 17)];
 /** Is this a footprint of something drawn here? */
 export const clearedCampus = (x: number, y: number) => onCampus(x, y) && CLEARED.some(p => inside(p, x, y));
@@ -164,7 +162,6 @@ export function campusGround(paint: Kit["paint"], halls: P[][]) {
   for (const l of WALKS) for (const q of thick(l, 3)) paint(q, C.PATH, o => green.has(o));
   paint(disc(...CIRCLE, 11, 28), C.PLAZA); paint(disc(...CIRCLE, 6.4, 24), C.LAWN); paint(disc(...GARDEN, 21, 32), C.PLAZA); for (let k = 0; k < 4; k++) paint(disc(GARDEN[0] + Math.cos(k * 1.571 + 0.6) * 11, GARDEN[1] + Math.sin(k * 1.571 + 0.6) * 11, 6, 16), C.LAWN);
   paint(PLANT, C.DUNE, o => o !== C.ASPHALT && o !== C.LINE && o !== C.SIDEWALK); paint(disc(-5083, -2292, 15, 20), C.PLAZA, o => o === C.LAWN || o === C.PAVE);
-  for (const q of thick([[-4915, -2130], [-4935, -2160], [-4990, -2160], [-5010, -2130]], 16)) paint(q, C.SOIL, o => green.has(o));
   paint(SAND, C.SAND); paint(RED, C.CLAY); paint(LANES, C.ASPHALT);
   { const n = long(SAND), m: P = [-n[1], n[0]], [x, y] = centroid(SAND); for (const e of [-11, 11]) { const q = [[-8, -4], [8, -4], [8, 4], [-8, 4]].map(([a, c]): P => [x + n[0] * e + m[0] * a - n[0] * c, y + n[1] * e + m[1] * a - n[1] * c]); for (const s of thick([...q, q[0]], 0.3, false)) paint(s, C.LINE); } }
   // the round square, spokes of pale stone from a disc in its middle
@@ -186,7 +183,7 @@ export function campusGround(paint: Kit["paint"], halls: P[][]) {
 interface Hands extends Kit {
   clear(x: number, y: number, r: number): boolean; inView(p: P[], m?: number): boolean; classAt(x: number, y: number): number;
   car(x: number, y: number, u: P, seed: number): void; tree(x: number, y: number, r: number, kind: Tree["kind"], seed: number): void; person(x: number, y: number, k: number): void;
-  outline(id: number): P[]; roads: { p: P[]; width: number; rank: number }[]; paths: P[][]; stops: P[];
+  roads: { p: P[]; width: number; rank: number }[]; paths: P[][]; stops: P[];
 }
 const NAVY = 0x24356e, STONE = 0xe0cfae, PALE = 0xeadcc0, DARKER = 0x2b3036;
 const frame = (o: P, u: P) => (a: number, c = 0): P => [o[0] + u[0] * a - u[1] * c, o[1] + u[1] * a + u[0] * c];
@@ -207,7 +204,7 @@ export function rooftop({ box }: Pick<Kit, "box">, p: P[], t: number) {
 }
 
 export function campusShapes(kit: Hands) {
-  const { add, box, heightAt, paint, clear, inView, classAt, car, tree, person, outline, roads, paths, stops } = kit, { prism, turn, foot, crane } = builder(kit);
+  const { add, box, heightAt, paint, clear, inView, classAt, car, tree, person, roads, paths, stops } = kit, { prism, turn, foot, crane } = builder(kit);
   const rod = (from: [number, number, number], to: [number, number, number], r: number, c: number, airy = true) => add({ k: "limb", from, to, r0: r, r1: r, c, airy });
   const lamp = (x: number, y: number, h: number) => { if (inView([[x, y]], -2) && clear(x, y, 0.3)) add({ k: "lamp", x, y, b: heightAt(x, y), h, warm: true }); };
 
@@ -242,7 +239,7 @@ export function campusShapes(kit: Hands) {
   // flags before the rectorate
   for (const [k, [x, y]] of ([[-4262, -998], [-4258, -1001], [-4254, -1004]] as P[]).entries()) if (inView([[x, y]])) { const b = heightAt(x, y); turn(x, y, [[b, 0.14], [b + 11, 0.1]], 0xe3e6e6); if (k === 1) add({ k: "flag", x, y, t: b + 11, g: 1.9 }); }
 
-  // concrete frames: the new hospital and architecture
+  // the new hospital's concrete frame
   const floorsOf = (x: number, y: number, l: number, w: number, f: number, rc: number) => {
     const b = heightAt(-3900, -480), n: P = [-E[1], E[0]], at = frame([x, y], E);
     for (let k = 0; k < f; k++) {
@@ -259,10 +256,6 @@ export function campusShapes(kit: Hands) {
     walk([...SITE, SITE[0]], 3, 1.5, (x, y, dx, dy, at) => { if (Math.abs(at - 128) < 8 || Math.abs(at - 330) < 7) return; const b = heightAt(x, y); box(x, y, [dx, dy], 3.02, 0.16, b - 0.4, b + 2.3, { wc: 0x8a3a30, rc: 0xa04a3e }); });
     for (const [x, y, c] of [[-3845, -402, 0x2f6fae], [-3838, -409, 0xe9ebea], [-3820, -452, 0xd98a3c], [-3800, -505, 0xe9ebea], [-3960, -540, 0x2f6fae], [-3940, -558, 0x3f8a5a], [-3868, -588, 0xe9ebea]]) { const b = heightAt(x, y); box(x, y, S, 6, 2.5, b, b + 2.6, { wc: c, rc: c, roof: Roof.METAL }); }
     for (const [x, y, r] of [[-3812, -470, 7], [-3806, -482, 5], [-3850, -580, 6]]) { const b = heightAt(x, y); turn(x, y, [[b - 0.5, r], [b + 1.2, r * 0.72], [b + r * 0.55, 0.4]], 0xcdbb97); }
-  }
-  if (inView([[-4957, -2099]], 90)) {
-    const p = outline(UNFINISHED), q = offset(p, -1.4), { low, mid: b } = foot(p);
-    for (let k = 0; k < 4; k++) { prism(q, k ? b + k * 3.8 : low - 1, b + k * 3.8 + 3.4, { wc: 0x7a756d, rc: 0x8d887f }); prism(p, b + k * 3.8 + 3.3, b + k * 3.8 + 3.8, { wc: 0xb9b4aa, rc: 0xbfbab0, roof: Roof.PLAIN }); walk([...p, p[0]], 6, 2, (x, y, dx, dy) => box(x - dy * 0.6, y + dx * 0.6, [dx, dy], 0.8, 0.8, b + k * 3.8 - 0.5, b + k * 3.8 + 3.4, { wc: 0xc9c4ba, rc: 0xc9c4ba })); }
   }
 
   // ---- Olbia ----

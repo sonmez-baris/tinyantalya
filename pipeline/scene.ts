@@ -1003,7 +1003,7 @@ export async function buildScene() {
     });
   }
   if (inView([[-4800, -1400]], 2400)) campusShapes({
-    add, box, heightAt, paint, clear, inView, classAt, car, tree, person, outline, roads: roads.filter(r => !r.wide && inView(r.p)), paths: tagged.filter(w => /^(footway|pedestrian|path)$/.test(w.tags!.highway ?? "") && w.tags!.area !== "yes" && w.tags!.bridge !== "yes").map(line),
+    add, box, heightAt, paint, clear, inView, classAt, car, tree, person, roads: roads.filter(r => !r.wide && inView(r.p)), paths: tagged.filter(w => /^(footway|pedestrian|path)$/.test(w.tags!.highway ?? "") && w.tags!.area !== "yes" && w.tags!.bridge !== "yes").map(line),
     stops: [...nodes.values()].filter(n => n.tags?.highway === "bus_stop").map(n => project(n.lon, n.lat)).filter(q => inside(CAMPUS, ...q)),
   });
   cityShapes({ add, box, heightAt, paint }); newSites({ add, box, heightAt, paint }, clear, classAt);
