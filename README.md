@@ -105,7 +105,7 @@ A few Antalya coordinates are left in them: the beaches and piers in `shapes.ts`
 3. `pipeline/region.ts`: the outline where the map ends and the clouds begin.
 4. `pipeline/scene.ts`: keep the general rules for streets, buildings and trees, and take out the calls to Antalya's places. Each of those lives in a file of its own, such as `kaleici.ts` or `kundu/`, and shows how to build one by hand.
 5. `data/raw/`: delete `extra-buildings.json` so that it is downloaded for your area. Empty `heights.json` and `boulevard-storeys.json` to `{}`.
-6. `pipeline/places.ts` and `src/english.ts`: the landmarks and their texts. `pipeline/circuit.ts` and `src/routes.ts`: the race circuits.
+6. `pipeline/places.ts`, `src/texts/` and `src/english.ts`: the landmarks, what their cards say, and their English names. `pipeline/circuit.ts` and `src/routes.ts`: the race circuits.
 
 **Then draw it.** You need [Bun](https://bun.sh) to install the packages, and a recent Node.js that runs TypeScript files directly (22.18 or newer; developed on 26).
 

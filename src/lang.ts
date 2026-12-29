@@ -1,7 +1,7 @@
 // Turkish or English. Text on the page is written in both, each in an element with its `lang`, and the style sheet shows the one
 // the page is in; here are the labels and hints, which have no element of their own, and the places' names and cards.
 import type { Place } from "./data.ts";
-import { KINDS, TEXTS } from "./english.ts";
+import { KINDS, NAMES } from "./english.ts";
 
 export type Lang = "tr" | "en";
 let now: Lang = "tr";
@@ -30,6 +30,10 @@ export const tongue = () => (now === "en" ? "en-GB" : "tr-TR");
 /** Minutes, seconds and hundredths. */
 export const clock = (t: number) => `${Math.floor(t / 60)}:${((Math.floor(t * 100) / 100) % 60).toFixed(2).padStart(5, "0")}`.replace(".", say(",", "."));
 export const say = (tr: string, en: string) => (now === "en" ? en : tr);
-export const nameOf = (p: Place) => (now === "en" && TEXTS[p.name]?.[1]) || p.name;
+export const nameOf = (p: Place) => (now === "en" && NAMES[p.name]) || p.name;
 export const kindOf = (p: Place) => (now === "en" && KINDS[p.kind]) || p.kind;
-export const textOf = (p: Place) => (now === "en" && p.text && TEXTS[p.name]?.[0]) || p.text;
+const texts: Partial<Record<Lang, Record<string, string[]>>> = {};
+/** Fetches what the cards say in the language of the page. They are long, and nobody reads them at first: the map doesn't wait for them. */
+export const learn = async () => { const l = now; texts[l] ??= (await (l === "en" ? import("./texts/en.ts") : import("./texts/tr.ts"))).default; };
+/** A card's paragraphs; none until `learn` is through. */
+export const textOf = (p: Place) => texts[now]?.[p.name] ?? [];

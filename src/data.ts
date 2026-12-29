@@ -1,7 +1,7 @@
 import { LONG, partOf, type Versions } from "./parts.ts";
 
 /** `zoom`: how close to fly in, for places too big for the usual distance. */
-export interface Place { name: string; kind: string; x: number; y: number; text?: string; zoom?: number }
+export interface Place { name: string; kind: string; x: number; y: number; zoom?: number }
 export interface MapData {
   /** Where the drawing's local origin falls, in map pixels: things placed by hand are measured from it. */
   zero: [number, number];

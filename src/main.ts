@@ -13,7 +13,7 @@ import type { Trick } from "./craft.ts";
 import type { Flight } from "./flight.ts";
 import { type CarId, CARS } from "./garage.ts";
 import { type PlaneId, PLANES } from "./hangar.ts";
-import { clock, kindOf, type Lang, nameOf, say, speak, textOf } from "./lang.ts";
+import { clock, kindOf, type Lang, learn, nameOf, say, speak, textOf } from "./lang.ts";
 import { loadRoutes } from "./lanes.ts";
 import { Pace } from "./pace.ts";
 import { Life } from "./life.ts";
@@ -228,8 +228,9 @@ async function start() {
   let blur = Number(settings.tilt), open: Place | null = null;   // whose card is open
   const names = () => {
     for (const { p, b } of marks) { b.setAttribute("aria-label", nameOf(p)); b.firstChild!.textContent = nameOf(p); }
-    if (open) { $("cardKind").textContent = kindOf(open); $("cardName").textContent = nameOf(open); $("cardText").textContent = textOf(open) ?? ""; $("cardText").hidden = !open.text; }
+    if (open) { $("cardKind").textContent = kindOf(open); $("cardName").textContent = nameOf(open); $("cardText").replaceChildren(...textOf(open).map(t => { const e = document.createElement("p"); e.textContent = t; return e; })); }
   };
+  const read = () => learn().then(names, (e: unknown) => console.error(e));
   const apply = (change: Partial<Settings> = {}) => {
     Object.assign(settings, change);
     try { localStorage.setItem(STORE, JSON.stringify(settings)); } catch { /* chosen for this visit only */ }
@@ -238,7 +239,7 @@ async function start() {
     { const s = $("strength") as HTMLInputElement; s.value = String(settings.amount); s.style.setProperty("--at", String((settings.amount - Number(s.min)) / (Number(s.max) - Number(s.min)))); }
     for (const id of ["sound", "duelSound"]) { $(id).setAttribute("aria-pressed", String(settings.sound)); $(id).querySelector("use")!.setAttribute("href", settings.sound ? "#i-sound" : "#i-mute"); }
     if (duel) duel.sound = settings.sound && !choosing() && !jets.open; if (race) race.sound = settings.sound && !board.open;
-    if (document.documentElement.lang !== settings.lang) { speak(settings.lang); names(); board.fill(); }
+    if (document.documentElement.lang !== settings.lang) { speak(settings.lang); names(); board.fill(); void read(); }
     touch();
   };
   $("settings").addEventListener("change", e => { const { name, value } = e.target as HTMLInputElement; apply(name === "lang" ? { lang: value as Lang } : { [name]: value === "on" }); });
@@ -299,7 +300,7 @@ async function start() {
 
   const show = (p: Place) => {
     fly(p.x, p.y, p.zoom ?? Math.max(view.s, p.kind === "Sokak" ? 1 : 1.5));
-    open = p; names(); $("card").hidden = false;
+    open = p; names(); $("card").hidden = false; $("cardText").scrollTop = 0;
   };
   const marks = map.marks.map(p => {
     const b = document.createElement("button"), t = document.createElement("span");
@@ -307,9 +308,9 @@ async function start() {
     $("marks").append(b);
     return { p, b };
   });
-  names(); apply();
+  names(); apply(); void read();
   const named = new Set(map.marks.map(p => p.name));
-  setupSearch([...map.marks, ...map.places.filter(p => !named.has(p.name) && clouds.clear(p.x, p.y))], show);
+  setupSearch(map.marks, map.places.filter(p => !named.has(p.name) && clouds.clear(p.x, p.y)), show);
 
   // ---- minimap ------------------------------------------------------------------------------------------
   const mini = $<HTMLCanvasElement>("mini"), mc = mini.getContext("2d")!, crop = map.tile * 2 ** (map.levels - 1);

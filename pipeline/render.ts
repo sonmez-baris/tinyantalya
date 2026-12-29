@@ -208,7 +208,7 @@ async function join() {
   await keep(`${OUT}/map.json`, JSON.stringify({
     w: W, h: H, tile: TILE, levels: LEVELS, day, night, fronts, streams: parts.flatMap(p => p.streams ?? []).sort(), sheets, seaScale: MASK,
     squash: SP, rim: await rim(), zero: toPx(0, 0, 0).map(Math.round), falls: parts.flatMap(p => p.falls),
-    marks: PLACES.map(p => parts.flatMap(q => q.marks).find(m => m.name === p.name)!), places: [...places.values()],
+    marks: PLACES.map(p => { const { x, y } = parts.flatMap(q => q.marks).find(m => m.name === p.name)!; return { ...p, x, y }; }), places: [...places.values()],
   }));
   const osm = JSON.parse(await readFile("data/raw/osm.json", "utf8")) as { type: string; id: number; lat: number; lon: number; nodes?: number[]; tags?: Record<string, string> }[];
   const busy = new Set(osm.filter(w => /^(motorway|trunk|primary|secondary|tertiary)/.test(w.tags?.highway ?? "")).map(w => w.id));

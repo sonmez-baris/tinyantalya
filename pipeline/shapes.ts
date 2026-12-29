@@ -8,7 +8,7 @@ export const C = {
   WATER: 12, RIM: 13, BALLAST: 14, RAIL: 15, STEPS: 16, PITCH: 17, WOOD: 18, ROCK: 19, PARKING: 20,
   FLAGS: 21, CONCRETE: 22, TERRACE: 23, GARDEN: 24, FENCE: 25, MARBLE: 26, GRANITE: 27, BEDS: 28, GRAVES: 29, SHINGLE: 30, SOIL: 31, WOODS: 32, FIELD: 33, CLAY: 34, RETAIN: 35, PORTAL: 36, SQUARE: 37, POND: 38, LAWN: 39, BRICKS: 40, RIVER: 41, CROPS: 42, RESORT: 43, DUNE: 44, ORCHARD: 45, RUBBLE: 46, YARD: 47, GROVE: 48, REEDS: 49, SETTS: 50, HARD: 51, ACRYLIC: 52, PAVERS: 53, KORDON: 54, CYCLE: 55, TARTAN: 56, SLATE: 57, DECK: 58, RUBBER: 59, AZURE: 60, COBALT: 61, PLAZA: 62, AMBER: 63, UMBER: 64, SLABS: 65, SCREE: 66, GRAVEL: 67, MAQUIS: 68, APRON: 69, RUNWAY: 70, RUT: 71, AIRFIELD: 72, TARMAC: 73, SIGNAL: 74, SHOULDER: 75, MOWN: 76, LOOSE: 77, KERB: 78, OLBIA: 79, RUSSET: 80, BOARDS: 81, OCHRE: 82, ROSE: 83, BARK: 84, BASALT: 85, WEED: 86, FAIR: 87, EARTH: 88, SPRING: 89, SOWN: 90, TILLED: 91, FALLOW: 92, STRIPES: 93, ANDESITE: 94,
 } as const;
-export const Wall = { FLATS: 0, OLD: 1, STONE: 2, PLAIN: 3, GLASS: 4, CAR: 5, ARCHES: 6, CLOCK: 7, MALL: 8, PATCHWORK: 9, TOWER: 10, BALCONY: 11, RIBBON: 12, STADIUM: 13, AQUA: 14, CUBES: 15, BRICK: 16, PALACE: 17, CURTAIN: 18, FINS: 19, DECKS: 20, SCHOOL: 21, BANDS: 22, LOUVRES: 23, SLOTS: 24, TERRACED: 25, AWNINGS: 26, OGIVE: 27, MIGROS: 28, WARD: 29, PIERS: 30, CITY: 31, LOGGIA: 32 } as const;
+export const Wall = { FLATS: 0, OLD: 1, STONE: 2, PLAIN: 3, GLASS: 4, CAR: 5, ARCHES: 6, CLOCK: 7, MALL: 8, PATCHWORK: 9, TOWER: 10, BALCONY: 11, RIBBON: 12, STADIUM: 13, AQUA: 14, CUBES: 15, BRICK: 16, PALACE: 17, CURTAIN: 18, FINS: 19, DECKS: 20, SCHOOL: 21, BANDS: 22, LOUVRES: 23, SLOTS: 24, TERRACED: 25, AWNINGS: 26, OGIVE: 27, MIGROS: 28, WARD: 29, PIERS: 30, CITY: 31, LOGGIA: 32, TRAVERTINE: 33 } as const;
 export const Roof = { FLAT: 0, HIP: 1, METAL: 2, PLAIN: 3, PANEL: 4, VINE: 5, PYRAMID: 6, FAN: 7, VAULT: 8, GLASSHOUSE: 9, SLAB: 10, SOLAR: 11, TENT: 12, SEAM: 13 } as const;
 export const Tex = { PLAIN: 0, FLUTES: 1, STONE: 2, LEAD: 3, TILES: 4, SWIRL: 5 } as const;
 
@@ -32,7 +32,7 @@ export type Known = { floors: number } & Pick<Prism, "wall" | "roof" | "wc" | "r
 
 export interface Route { kind: "car" | "tram"; pts: number[]; next: number[]; old: boolean; busy: boolean; halts: [number, number][] }   // halts: how far along it a light holds the cars back, and which one; busy: a main road's lane; pts: x, y, light (0 shade, 1 sun, 2 under ground) triplets in map pixels
 /** `zoom`: how close to fly in, for places too big for the usual distance. */
-export interface Place { name: string; kind: string; x: number; y: number; text?: string; zoom?: number }
+export interface Place { name: string; kind: string; x: number; y: number; zoom?: number }
 
 /** 1 round the port's basins: quays instead of beach or cliff. */
 export const port = (x: number, y: number) => (x < -3800 ? smooth(-9800, -9760, y) * (1 - smooth(-8200, -8165, y)) : 0);
