@@ -20,7 +20,7 @@ import { Life } from "./life.ts";
 import type { Race } from "./race.ts";
 import { Relief } from "./relief.ts";
 import { ROUTE_IDS, type RouteId } from "./routes.ts";
-import { setupSearch } from "./search.ts";
+import { fold, setupSearch } from "./search.ts";
 import { type Area, TileLayer } from "./tiles.ts";
 import { TiltShift } from "./tiltshift.ts";
 import { watchVersion } from "./update.ts";
@@ -103,8 +103,10 @@ async function start() {
   const zoomStep = (k: number) => { if (plane || race || duel) { zoomAt(innerWidth / 2, innerHeight / 2, k); return; } const v = goal ?? view; fly(v.x, v.y, v.s * k); };
   const harbour = () => ({ x: map.zero[0] - 846, y: map.zero[1] - 40, s: Math.min(1, Math.max(innerWidth, innerHeight) / 2600) });
   const home = () => { const { x, y, s } = harbour(); fly(x, y, s); };
-  const hash = location.hash.slice(1).split(",").map(Number);
-  Object.assign(view, hash.length === 3 && hash.every(Number.isFinite) ? { x: hash[0] + map.zero[0] - FIRST[0], y: hash[1] + map.zero[1] - FIRST[1], s: hash[2] } : harbour());
+  /** What a landmark is called in a link to it, and the one the address names. */
+  const slug = (p: Place) => fold(p.name).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), linked = () => map.marks.find(p => `#${slug(p)}` === location.hash);
+  const hash = location.hash.slice(1).split(",").map(Number), first = linked();
+  Object.assign(view, first ? { x: first.x, y: first.y, s: first.zoom ?? 1.5 } : hash.length === 3 && hash.every(Number.isFinite) ? { x: hash[0] + map.zero[0] - FIRST[0], y: hash[1] + map.zero[1] - FIRST[1], s: hash[2] } : harbour());
   clamp(view);
 
   // ---- pointers -----------------------------------------------------------------------------------------
@@ -150,14 +152,14 @@ async function start() {
   let round = 0;   // counts every game begun or left: what was being loaded for an earlier one comes too late
   const over = () => { round++; clamp(view); touch(); void relief?.then(r => { if (!airborne && !racing && !fighting) r.clear(); }, () => {}); };
   const hands = { turn: 0, climb: 0 };   // what the stick asks for; the keys are in `held`
-  const takeOff = async () => {
+  const takeOff = async (from: { x: number; y: number } = view) => {
     if (airborne) return;
     if (racing) quit(); if (fighting) leave();
     airborne = true; const mine = ++round; goal = null; glide = null; $("card").hidden = true; side(null); menu(false);
     document.body.classList.add("flying"); $("hud").hidden = false; $("stick").hidden = $("tricks").hidden = !coarse(); host.focus({ preventScroll: true });
     try {
       const f = await (flight ??= Promise.all([import("./flight.ts"), land3d(), moving]).then(([m, lie, life]) => new m.Flight(lie, flown(), (x, y) => life.wet(x, y))));
-      await f.start(view.x, view.y);
+      await f.start(from.x, from.y);
       if (mine !== round) return;
       glide = null; lit.addChild(f.craft.shadow); air.addChild(f.craft.view); plane = f; hangar.fill();
     } catch (e) { console.error(e); relief = flight = null; if (mine === round) land(); }
@@ -229,7 +231,9 @@ async function start() {
   const names = () => {
     for (const { p, b } of marks) { b.setAttribute("aria-label", nameOf(p)); b.firstChild!.textContent = nameOf(p); }
     if (open) { $("cardKind").textContent = kindOf(open); $("cardName").textContent = nameOf(open); $("cardText").replaceChildren(...textOf(open).map(t => { const e = document.createElement("p"); e.textContent = t; return e; })); }
+    offer();
   };
+  const offer = (copied = false) => { $("cardLink").querySelector("use")!.setAttribute("href", copied ? "#i-check" : "#i-link"); $("cardLink").querySelector("span")!.textContent = copied ? say("Kopyalandı", "Copied") : say("Linki kopyala", "Copy link"); };
   const read = () => learn().then(names, (e: unknown) => console.error(e));
   const apply = (change: Partial<Settings> = {}) => {
     Object.assign(settings, change);
@@ -310,7 +314,18 @@ async function start() {
   });
   names(); apply(); void read();
   const named = new Set(map.marks.map(p => p.name));
+  const at = (x: number, y: number, s: number) => `#${Math.round(x - map.zero[0] + FIRST[0])},${Math.round(y - map.zero[1] + FIRST[1])},${s.toFixed(3)}`;
   setupSearch(map.marks, map.places.filter(p => !named.has(p.name) && clouds.clear(p.x, p.y)), show);
+  if (first) show(first);
+  addEventListener("hashchange", () => { const p = linked(); if (p) show(p); });
+  $("cardFly").onclick = () => { if (open) void takeOff(open); };
+  let told = 0;
+  $("cardLink").onclick = async () => {
+    if (!open) return;
+    const to = new URL(marks.some(m => m.p === open) ? `#${slug(open)}` : at(open.x, open.y, open.zoom ?? 1.5), location.href).href;   // a street has no card of its own to open: its link leads to the spot
+    try { await navigator.clipboard.writeText(to); } catch { prompt(say("Linki kopyala", "Copy link"), to); return; }
+    offer(true); clearTimeout(told); told = window.setTimeout(offer, 1800);
+  };
 
   // ---- minimap ------------------------------------------------------------------------------------------
   const mini = $<HTMLCanvasElement>("mini"), mc = mini.getContext("2d")!, crop = map.tile * 2 ** (map.levels - 1);
@@ -472,7 +487,7 @@ async function start() {
     if (settings.judged || !settings.tilt) pace = null;
     else if (pace && drawn && whole && !race && !duel && blur === Number(tilt)) { const without = pace.add(took); if (without !== null) { pace = null; if (without) apply({ tilt: false, judged: true }); } }
     drawn = true;
-    if (now - saved > 500 && !goal && !glide) { saved = now; const h = `#${Math.round(view.x - map.zero[0] + FIRST[0])},${Math.round(view.y - map.zero[1] + FIRST[1])},${view.s.toFixed(3)}`; if (location.hash !== h) history.replaceState(null, "", h); }
+    if (now - saved > 500 && !goal && !glide) { saved = now; const h = at(view.x, view.y, view.s); if (location.hash !== h) history.replaceState(null, "", h); }
   };
   requestAnimationFrame(frame);
   if (import.meta.env.PROD) watchVersion(() => airborne || racing || fighting);
