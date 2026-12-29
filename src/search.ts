@@ -3,11 +3,12 @@ import { kindOf, nameOf, say, textOf } from "./lang.ts";
 
 const fold = (s: string) => s.toLocaleLowerCase("tr").replace(/[çğıöşüâî]/g, c => "cgiosuai"["çğıöşüâî".indexOf(c)]);
 
-export function setupSearch(places: Place[], go: (p: Place) => void) {
+/** `marks` have a card, the other places only a name. */
+export function setupSearch(marks: Place[], places: Place[], go: (p: Place) => void) {
   const q = document.querySelector<HTMLInputElement>("#q")!, list = document.querySelector<HTMLElement>("#results")!, clear = document.querySelector<HTMLElement>("#clear")!;
-  const index = places.map(p => ({ p, name: fold(p.name) }));
+  const index = [...marks, ...places].map((p, i) => ({ p, name: fold(p.name), card: i < marks.length }));
   const called = (e: (typeof index)[number]) => { const n = nameOf(e.p); return n === e.p.name ? e.name : `${fold(n)} ${e.name}`; };   // in English a place is found by both its names
-  const about = (p: Place) => (p.text ? fold(`${kindOf(p)} ${textOf(p)} ${p.kind} ${p.text}`) : "");   // what a card says counts as well, after every name that fits
+  const kind = (p: Place) => fold(`${kindOf(p)} ${p.kind}`), about = (p: Place) => `${kind(p)} ${fold(textOf(p).join(" "))}`;   // what a card says counts as well, after every name that fits: first what the place is, then what is told of it
   let hits: Place[] = [], at = 0;
 
   const choose = (p: Place) => { q.value = nameOf(p); close(); q.blur(); go(p); };
@@ -21,8 +22,9 @@ export function setupSearch(places: Place[], go: (p: Place) => void) {
     clear.hidden = !q.value;
     if (!words.length) { close(); return; }
     const named = (name: string) => words.every(w => name.includes(w));
-    hits = index.map(e => ({ p: e.p, name: called(e) })).filter(e => named(e.name) || (words.join("").length > 2 && named(`${e.name} ${about(e.p)}`)))
-      .sort((a, b) => Number(named(b.name)) - Number(named(a.name)) || Number(!!b.p.text) - Number(!!a.p.text) || Number(b.name.startsWith(words[0])) - Number(a.name.startsWith(words[0])) || a.name.length - b.name.length).slice(0, 30).map(e => e.p);
+    const rank = (e: { p: Place; name: string; card: boolean }) => (named(e.name) ? 0 : !e.card || words.join("").length < 3 ? 3 : named(`${e.name} ${kind(e.p)}`) ? 1 : named(`${e.name} ${about(e.p)}`) ? 2 : 3);
+    hits = index.map(e => ({ ...e, name: called(e) })).map(e => ({ ...e, rank: rank(e) })).filter(e => e.rank < 3)
+      .sort((a, b) => a.rank - b.rank || Number(b.card) - Number(a.card) || Number(b.name.startsWith(words[0])) - Number(a.name.startsWith(words[0])) || a.name.length - b.name.length).slice(0, 30).map(e => e.p);
     at = 0;
     list.replaceChildren(...hits.map((p, i) => {
       const b = document.createElement("button"), n = document.createElement("b"), k = document.createElement("small");
