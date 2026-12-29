@@ -17,10 +17,8 @@ export const KNOWN: Record<number, Known> = {
   431538511: { floors: 7, wall: Wall.CUBES, wc: 0xece8e0, rc: 0xcfc8be, roof: Roof.FLAT },            // Vergi Dairesi
   220938566: { floors: 2, wall: Wall.MALL, wc: 0xe9e6e0, rc: 0xcfcac2, roof: Roof.FLAT, floor: 4 },   // Selekler Çarşısı
   220938565: { floors: 4, wall: Wall.DECKS, wc: 0xf6f6f2, rc: 0xb9b6b0, roof: Roof.FLAT, floor: 3.2 },  // the multi-storey car park beside it
-  1090877688: { floors: 3, wall: Wall.GLASS, wc: 0xf4f4f0, rc: 0xf0eeea, roof: Roof.METAL },          // Doğu Garajı's market hall
   1457198587: { floors: 2, wall: Wall.PLAIN, wc: 0xe9e4da, rc: 0xe3e3de, roof: Roof.METAL },          // ATİK sports centre
   858974296: { floors: 3, wall: Wall.PLAIN, wc: 0xf4f4f0, rc: 0xf6f4ee, roof: Roof.PLAIN },           // the old stadium's stand, now a canopy
-  431455136: { floors: 5, wall: Wall.RIBBON, wc: 0xe9e2d4, rc: 0xcdbfb0, roof: Roof.FLAT },           // Valilik
   1063659227: { floors: 2, wall: Wall.STONE, wc: 0xe0cda8, rc: 0xc4603f, roof: Roof.HIP, slope: 0.4, floor: 3.4 },   // Mevlevihane
   1432739813: { floors: 1, wall: Wall.STONE, wc: 0xe0cda8, rc: 0xc9b797, roof: Roof.FLAT, floor: 4 },      // and its bath
   431455135: { floors: 3, wall: Wall.OLD, wc: 0xeadcc4, rc: 0xc9664a, roof: Roof.HIP, slope: 0.36 },  // the old town hall, now a museum of the city
@@ -81,14 +79,8 @@ export function centreLandmarks({ add, box, heightAt, outline, paint }: Kit & { 
     box(x, y, f.u, 24, 17, b + 6, b + 44, { wall: Wall.BALCONY, wc: 0x5f9ec4, rc: 0xe9e6e0, roof: Roof.FLAT, floor: 3.1, seed: 3 });
     box(x, y, f.u, 8, 7, b + 44, b + 48, { wc: 0xf4f4f0, rc: 0xd9d6d0 });
   }
-  // Doğu Garajı Kültür ve Ticaret Merkezi: white decks shifted over one another above a red and glass base
-  {
-    const p = outline(1090877687), { low, mid: b } = foot(p);
-    prism(offset(p, -3), low - 1, b + 6, { wall: Wall.BRICK, wc: 0xb5242c });
-    for (const [k, o] of [0, -4, -1, -6].entries()) { prism(offset(p, o), b + 6 + k * 4.4, b + 9.4 + k * 4.4, { wall: Wall.PLAIN, wc: 0xf6f5f1, rc: 0xe9e8e4 }); prism(offset(p, o - 3), b + 9.4 + k * 4.4, b + 10.5 + k * 4.4, { wall: Wall.GLASS, wc: 0x7f8c94, rc: 0xe9e8e4 }); }
-  }
   // the pool that fills one side of the old stadium's oval, a path round it
   { const pool = outline(858974304); paint(offset(pool, 1.4), C.RIM); paint(pool, C.WATER); for (const q of thick([...disc(598, -383, 34, 40), [632, -383]], 3)) paint(q, C.PATH, o => o === C.GRASS); paint(disc(598, -383, 8, 24), C.PATH); }
 
-  return [299684057, 354693406, 431519182, 304547612, 1090877687, 858974304];
+  return [299684057, 354693406, 431519182, 304547612, 858974304];
 }

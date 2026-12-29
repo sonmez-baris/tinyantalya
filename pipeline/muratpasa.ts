@@ -68,10 +68,8 @@ const hall = (rc: number, floor = 9): Known => ({ floors: 1, wall: Wall.PLAIN, w
 export const KNOWN_CITY: Record<number, Known> = {
   438286986: hall(0xc9b9a4), 438286981: hall(0xe3dfd2),                                               // the building markets on Aspendos Bulvarı
   910549: hall(0xf2f1ec, 11),                                                                         // the sports hall of the 100. Yıl grounds
-  438286990: { floors: 2, wall: Wall.MALL, wc: 0xe3d9c6, rc: 0xe6e1d6, roof: Roof.FLAT, floor: 6 }, 492731205: { floors: 3, wall: Wall.MALL, wc: 0xeeebe3, rc: 0xf0ede4, roof: Roof.FLAT, floor: 6 },   // Deepo and Mall of Antalya, by the airport's gate
   648491949: { floors: 3, wall: Wall.MALL, wc: 0xe9e4da, rc: 0xe3dfd6, roof: Roof.FLAT, floor: 5.4 }, 693463616: { floors: 3, wall: Wall.MALL, wc: 0xe9e4da, rc: 0xdcd8d0, roof: Roof.FLAT, floor: 5.4 },   // Agora
   438286994: { floors: 1, wall: Wall.PLAIN, wc: 0x1c3f7a, rc: 0xe3e6e6, roof: Roof.METAL, floor: 9 }, 1312165235: { floors: 2, wall: Wall.PLAIN, wc: 0x1257a8, rc: 0xe6ecee, roof: Roof.METAL, floor: 6.5 },   // Metro, IKEA
-  1315121250: { floors: 3, wall: Wall.RIBBON, wc: 0xeadfc8, rc: 0xd9ccb2, roof: Roof.FLAT, floor: 3.8 },
 };
 
 export function cityGround(paint: Kit["paint"]) {

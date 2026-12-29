@@ -8,8 +8,6 @@ import { C, jetty, Roof, Tex, Wall, type Known } from "./shapes.ts";
 /** Storeys and looks for buildings whose shape is just their outline. */
 export const KNOWN_EAST: Record<number, Known> = {
   347259722: { floors: 14, wall: Wall.RIBBON, wc: 0xf6f4ee, rc: 0xe3ded4, roof: Roof.FLAT },            // Akra
-  657532008: { floors: 10, wall: Wall.RIBBON, wc: 0xf4efdc, rc: 0xe0d9c6, roof: Roof.FLAT },            // Cender
-  442242353: { floors: 5, wall: Wall.RIBBON, wc: 0xb3b5b4, rc: 0xc4c4c0, roof: Roof.FLAT },             // SheMall
   441808036: { floors: 2, wall: Wall.MALL, wc: 0xe9e4da, rc: 0xcfcac2, roof: Roof.FLAT, floor: 4.5 },   // Laura
   441764167: { floors: 3, wall: Wall.CUBES, wc: 0xf4f4f0, rc: 0xe3dfd6, roof: Roof.FLAT, floor: 4 },    // Beyaz Dünya
   441764168: { floors: 1, wall: Wall.BRICK, wc: 0xe08a2c, rc: 0xe3dfd6, roof: Roof.FLAT, floor: 6 },    // Migros
@@ -17,8 +15,6 @@ export const KNOWN_EAST: Record<number, Known> = {
   299684044: { floors: 2, wall: Wall.BRICK, wc: 0x7a868c, rc: 0xf0efeb, roof: Roof.METAL, floor: 4 },   // Saturday market
   648557553: { floors: 1, wall: Wall.PLAIN, wc: 0x8d979c, rc: 0xe3e3de, roof: Roof.METAL, floor: 6 },   // Wednesday market
   316379152: { floors: 1, wall: Wall.PLAIN, wc: 0x5b6167, rc: 0xd3d6d4, roof: Roof.METAL, floor: 6 },   // Çağlayan market
-  742235611: { floors: 3, wall: Wall.MALL, wc: 0xd3cec4, rc: 0xb9b4aa, roof: Roof.FLAT, floor: 4.5 },   // Türkan Şoray Kültür Merkezi
-  299684055: { floors: 3, wall: Wall.RIBBON, wc: 0xe9e2d4, rc: 0xcdbfb0, roof: Roof.FLAT },             // Metropol
   299684031: { floors: 2, wall: Wall.BRICK, wc: 0xc9b9a0, rc: 0xe0dcd3, roof: Roof.FLAT, floor: 4.5 },  // Lara AVM
   798441273: { floors: 4, wall: Wall.CUBES, wc: 0xe9e6e0, rc: 0xcfc8be, roof: Roof.FLAT },              // Trafik Denetleme
   1155666568: { floors: 1, wall: Wall.GLASS, wc: 0xe9e4da, rc: 0xd9cdb8, roof: Roof.METAL, floor: 4 },  // Fener Restaurant

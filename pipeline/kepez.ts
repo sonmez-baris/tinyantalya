@@ -52,28 +52,14 @@ const market = (rc: number): Known => hall(rc, 6.5, 0x59636a);
 const KNOWN_KEPEZ: Record<number, Known> = {
   1302089698: { floors: 3, wall: Wall.RIBBON, wc: 0xe6e3dc, rc: 0xd9d4c9, roof: Roof.FLAT, floor: 4.8 },   // Şehir Hastanesi: the base, and four pavilions of beds on it
   ...Object.fromEntries(PAVILIONS.map((id): [number, Known] => [id, { floors: WARDS, wall: Wall.RIBBON, wc: 0xaebfca, rc: 0xd9d6ce, roof: Roof.FLAT, floor: WARD }])),
-  658051711: { floors: 6, wall: Wall.CURTAIN, wc: 0x4aa5ae, rc: 0xd6d3ca, roof: Roof.FLAT, floor: 3.9 },  // Kepez Devlet Hastanesi
-  431882176: { floors: 4, wall: Wall.RIBBON, wc: 0xdfe0dc, rc: 0xe0d9ca, roof: Roof.FLAT, floor: 3.9 },   // the town hall
-  431882102: { floors: 3, wall: Wall.RIBBON, wc: 0xe9e2d2, rc: 0xd9cfc0, roof: Roof.FLAT, floor: 4.4 },   // Erdem Bayazıt Kültür Merkezi
-  432126244: { floors: 2, wall: Wall.MALL, wc: 0xe9e3d6, rc: 0xe3dfd6, roof: Roof.FLAT, floor: 6 },       // Mimar Sinan Kongre Merkezi
-  431829494: hall(0x8a9a8c, 13), 425183538: hall(0xb9c4cc, 6), 808124439: hall(0xf4f1e6, 9.5), 808124450: hall(0xf4f1e6, 7), 258866104: hall(0xf4f1ea, 9.5), 258866103: hall(0xf4f1ea, 7),
+  425183538: hall(0xb9c4cc, 6), 808124439: hall(0xf4f1e6, 9.5), 808124450: hall(0xf4f1e6, 7), 258866104: hall(0xf4f1ea, 9.5), 258866103: hall(0xf4f1ea, 7),
   1334501549: market(0xeef0ee), 431829528: market(0xdfe3e4), 432068132: market(0xe6ecee), 432126400: market(0xe9e4da), 431882180: market(0xc9704e), 432126401: market(0xd9dfe2), 1385184354: market(0xe6ecee), 1385285171: market(0xe3e6e6),
 };
 export function knownKepez(id: number, [x, y]: P, size: number, told: string | undefined): Known | undefined {
   if (KNOWN_KEPEZ[id]) return KNOWN_KEPEZ[id];
-  if (size > 4500 && Math.hypot(x + 4686, y - 10290) < 25) return hall(0xf1eee6, 12);   // the sports hall in Varsak's park
   if (size < 330 || size > 900 || !inside(SANTRAL, x, y)) return;
   return { floors: Number(told) || 11 + (id % 2), wall: Wall.FLATS, wc: pick([0x8d8f94, 0xd98f3a, 0xc8483c, 0xe9e6df, 0x8a5548, 0xb9b4aa, 0xe0a552], hash(id % 1000003, 951)), rc: 0xd9d4c9, roof: Roof.FLAT };
 }
-const at = (x0: number, y1: number, s: number) => (...q: P[]): P[] => ccw(q.map(([a, b]): P => [x0 + a / s, y1 - b / s]));
-
-// ---- the park by Süleyman Demirel Bulvarı in Varsak, with a stream winding round its square --------------------------------
-const PARK = at(-5000, 10600, 2.4);
-const STREAM: P[] = PARK([590, 790], [588, 735], [575, 672], [556, 622], [556, 575], [532, 522], [532, 482], [570, 456], [620, 455], [655, 426], [700, 426], [742, 456], [780, 492], [782, 530], [745, 575], [700, 598], [650, 612], [612, 655]);
-const STREAM_LINE = STREAM[0][1] < STREAM.at(-1)![1] ? STREAM : [...STREAM].reverse();
-const SQUARE = PARK([545, 480], [660, 440], [760, 480], [770, 530], [650, 590], [580, 600], [545, 520]);
-
-const TOWN_SQUARE: P[] = [[-869, 3516], [-831, 3504], [-808, 3500], [-826, 3478], [-842, 3462], [-862, 3478], [-880, 3498]];
 const MEYDAN: P[] = ccw([[-2243, 4059], [-2140, 4107], [-2098, 4104], [-2106, 4092], [-2205, 4034]]), MEYDAN_WIDE = offset(MEYDAN, 8);
 
 /** Levels the ground the hospital was built on: the elevation data still has the slope. */
@@ -119,18 +105,13 @@ const OLIVES = 30180659, FOREST = 1309915736;
 export function kepezGround(paint: Kit["paint"], outline: (id: number) => P[] | undefined) {
   const road = new Set<number>([C.ASPHALT, C.LINE, C.BALLAST, C.RAIL, C.SIDEWALK]), off = (o: number) => !road.has(o);
   for (const id of [OLIVES, FOREST]) { const p = outline(id); if (p) paint(p, C.FIELD, o => o === C.WOODS || o === C.GRASS || o === C.LAWN); }   // what satellites saw there decides
-  if (near(-4720, 10350, 150)) {
-    paint(SQUARE, C.BRICKS, off);
-    for (const [wide, c] of [[10, C.RIM], [8.6, C.WATER]] as const) for (const q of thick(STREAM_LINE, wide)) paint(q, c, off);
-  }
-  if (near(-850, 3490, 80)) paint(TOWN_SQUARE, C.PLAZA, off);
   if (near(-2170, 4070, 100)) { paint(MEYDAN, C.PLAZA, off); paint(disc(-1847, 4268, 17, 30), C.RIM, off); paint(disc(-1847, 4268, 16, 30), C.LAWN); }
   if (near(-6700, 4990, 280)) paint(HOSPITAL, C.LAWN, o => o === C.PLOT || o === C.FIELD || o === C.WOODS);
   if (near(-6935, 4863, 60)) { paint(disc(-6938, 4863, 13, 28), C.PAVERS, off); for (const l of [[[-3, -4], [-3, 4]], [[3, -4], [3, 4]], [[-3, 0], [3, 0]]] as P[][]) for (const q of thick(l.map(([a, b]): P => [-6938 + a, 4863 + b]), 1, false)) paint(q, C.LINE); }
 }
 
-export function kepezShapes(kit: Kit & { outline(id: number): P[]; classAt(x: number, y: number): number; tree(x: number, y: number, r: number, kind: "leaf", seed: number): void; clear(x: number, y: number, r: number): boolean; palm(x: number, y: number, seed: number): void }) {
-  const { box, heightAt, clear, palm, outline, classAt, tree } = kit, { turn } = builder(kit);
+export function kepezShapes(kit: Kit & { outline(id: number): P[]; classAt(x: number, y: number): number; tree(x: number, y: number, r: number, kind: "leaf", seed: number): void; clear(x: number, y: number, r: number): boolean }) {
+  const { box, heightAt, clear, outline, classAt, tree } = kit, { turn } = builder(kit);
   if (near(-6067, 1765, 1300)) {   // olives in rows wherever the forest leaves room
     const p = outline(OLIVES), open = new Set<number>([C.GROVE, C.MAQUIS, C.DUNE, C.FIELD]);
     for (let i = -110; i <= 110; i++) for (let k = -110; k <= 110; k++) {
@@ -146,6 +127,5 @@ export function kepezShapes(kit: Kit & { outline(id: number): P[]; classAt(x: nu
       for (const e of ends.filter(e => e.l > 9 && e.l < 26).sort((a, b) => Math.hypot(b.x - middle[0], b.y - middle[1]) - Math.hypot(a.x - middle[0], a.y - middle[1])).slice(0, 2)) box(e.x + e.u[1] * 0.4, e.y - e.u[0] * 0.4, e.u, e.l + 0.6, 0.9, g - 3, g + WARDS * WARD + 1.8, { wc: 0x35a0cf, rc: 0x7cc4e2, roof: Roof.PLAIN });
     }
   }
-  if (near(-850, 3490, 80)) for (const [x, y] of [[-874, 3494], [-868, 3487], [-862, 3480], [-855, 3473], [-848, 3466], [-838, 3466], [-831, 3474], [-824, 3482]]) palm(x, y, Math.round(x * 3 + y));
   if (near(-1847, 4268, 40) && clear(-1847, 4268, 1)) turn(-1847, 4268, [[heightAt(-1847, 4268), 0.5], [heightAt(-1847, 4268) + 3, 0.12]], 0xe9e4da);
 }
