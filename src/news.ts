@@ -1,5 +1,6 @@
 /** What is new for a visitor, newest first. A page still open when a version comes out shows the lines added since it was loaded (src/update.ts): keep the old ones, they are counted. */
 export const NEWS: { tr: string; en: string }[] = [
+  { tr: "67 yerin daha pini ve bilgi kartı var: Butterfly World, ÖzdilekPark, Cumhuriyet Meydanı, Kaleiçi'nin müzeleri, DokumaPark'ın müzeleri ve diğerleri.", en: "67 more places have a pin and a card: Butterfly World, ÖzdilekPark, Republic Square, the museums of the old town and of DokumaPark, and more." },
   { tr: "Akdeniz Üniversitesi Mimarlık Fakültesi bitmiş hâliyle haritada: traverten cephesi, avluları, meydanı ve otoparklarıyla.", en: "Akdeniz University's Faculty of Architecture is on the map as it stands today: travertine walls, courts, square and car parks." },
   { tr: "Haritadaki yerlerin metinleri yeniden yazıldı: ne oldukları, ne zaman ve neden yapıldıkları, adlarının nereden geldiği kartlarında.", en: "The places on the map have new texts: their cards tell what they are, when and why they were made, and where their names come from." },
   { tr: "Tilt-shift artık araç çubuğunda; ne kadar güçlü olacağını da sen seçiyorsun.", en: "Tilt-shift now has a button among the tools, and you choose how strong it is." },

@@ -1,6 +1,7 @@
 // The map's places in English: what each kind is called, and each landmark where English has a name of its own. What the cards say is in texts/.
 
 export const KINDS: Record<string, string> = {
+  "Kelebek parkı": "Butterfly park", "Yüzme havuzu": "Swimming pool", "Kültür ve ticaret merkezi": "Culture and trade centre", "Spor merkezi": "Sports centre", "İş merkezi": "Business centre", "Meslek odası": "Professional chamber", "Eğlence yeri": "Entertainment",
   "Padel kortları": "Padel courts", "Tenis kortları": "Tennis courts", "Nikâh salonu": "Wedding hall", "Kamu kampı": "Holiday camp", "Yunus parkı": "Dolphin park", "Rezidans": "Residence", "Eğitim ve sosyal tesis": "Training and holiday centre", "Villalar": "Villas",
   "Sokak": "Street", "Semt": "Neighbourhood", "Otobüs durağı": "Bus stop", "Yeme içme": "Food and drink", "Park": "Park", "Okul": "School", "İbadet yeri": "Place of worship", "Konaklama": "Lodging", "Tarihi yer": "Historic site", "Müze": "Museum",
   "Selçuklu minaresi": "Seljuk minaret", "Roma kapısı": "Roman gate", "Roma kulesi": "Roman tower", "Tarihi cami": "Historic mosque", "Kale Kapısı": "Castle Gate", "Eski liman": "Old harbour", "Osmanlı camisi": "Ottoman mosque", "Yaya caddesi": "Pedestrian street", "Cadde": "Avenue", "Alışveriş merkezi": "Shopping centre", "Falez parkı": "Cliff-top park", "Plaj": "Beach", "Falez yolu": "Cliff road", "Yapım aşamasında": "Under construction", "Stadyum": "Stadium", "Kongre merkezi": "Congress centre", "Sahne": "Stage", "Akvaryum": "Aquarium", "Su parkı": "Water park",
@@ -14,6 +15,7 @@ export const KINDS: Record<string, string> = {
 
 /** By the name on the map. */
 export const NAMES: Record<string, string> = {
+  "ÖzdilekPark AVM": "ÖzdilekPark Antalya",
   "Yivli Minare": "Yivli Minare (Fluted Minaret)", "Hadrian Kapısı": "Hadrian's Gate", "Hıdırlık Kulesi": "Hıdırlık Tower", "Kesik Minare": "Kesik Minare (Broken Minaret)", "Saat Kulesi": "Clock Tower",
   "Kaleiçi Yat Limanı": "Kaleiçi Marina", "Tekeli Mehmet Paşa Camii": "Tekeli Mehmet Pasha Mosque", "Güllük Caddesi": "Güllük Avenue", "Aydın Kanza Parkı": "Aydın Kanza Park", "Antalya Bilim Üniversitesi": "Antalya Bilim University",
   "Pazar Hamamı": "Pazar Baths", "Dönerciler Çarşısı": "Dönerciler Bazaar", "Atatürk Caddesi": "Atatürk Avenue", "Antalya Lisesi": "Antalya High School", "Dumlupınar Ortaokulu": "Dumlupınar Middle School",
@@ -51,4 +53,19 @@ export const NAMES: Record<string, string> = {
   "Erdem Bayazıt Kültür Merkezi": "Erdem Bayazıt Cultural Centre", "Yukarı Düden Şelalesi": "Upper Düden Waterfall", "Şelale Mağarası": "Waterfall Cave", "Yarasa Mağarası": "Bat Cave", "Şelale Dükkânları": "Waterfall Shops",
   "Şelale Otoparkı": "Waterfall Car Park", "Varsak Tramvay Deposu": "Varsak Tram Depot", "Masa Dağı": "Masa Dağı (Table Mountain)", "Antalya Yeni Liman": "Antalya New Harbour", "Sıçan Adası": "Sıçan Island",
   "Doyran Göleti": "Doyran Reservoir", "Feslikan Yaylası": "Feslikan Plateau", "TÜBİTAK Ulusal Gözlemevi": "TÜBİTAK National Observatory",
+  "Kepez Açık Hava Müzesi": "Kepez Open-Air Museum", "Antalya Araba Müzesi": "Antalya Car Museum", "Hababam Sınıfı Müzesi": "Hababam Sınıfı Museum", "Bir Zamanlar Antalya Müzesi": "Once Upon a Time Antalya Museum",
+  "Anadolu Oyuncak Müzesi": "Anatolian Toy Museum", "Dr. Burhanettin Onat Çocuk Kütüphanesi": "Dr Burhanettin Onat Children's Library", "Dokuma Fabrikası Camii": "Weaving Mill Mosque",
+  "Aris Olimpik Yüzme Havuzu": "Aris Olympic Swimming Pool", "74 Otel": "74 Hotel", "Girne Koleji": "Girne College", "Kepez Hükümet Konağı": "Kepez Government House", "Memorial Antalya Hastanesi": "Memorial Antalya Hospital",
+  "OFM Antalya Hastanesi": "OFM Antalya Hospital", "Vitale Hastanesi": "Vitale Hospital", "Akdeniz Sanayi Sitesi Camii": "Akdeniz Industrial Estate Mosque", "Atık Malzeme Heykel Müzesi": "Scrap Sculpture Museum",
+  "Hacı Ali Uyaroğlu Camii": "Hacı Ali Uyaroğlu Mosque", "Kepez Mısır Çarşısı": "Kepez Egyptian Bazaar", "Çelebi Sultan Mehmed Camii": "Çelebi Sultan Mehmed Mosque", "Turgut Özal Spor Salonu": "Turgut Özal Sports Hall",
+  "Kepez Çok Amaçlı Spor Salonu": "Kepez Multi-purpose Sports Hall", "Cumhuriyet Meydanı": "Republic Square", "Antalya Valiliği": "Antalya Governor's Office", "Doğu Garajı": "Doğu Garajı Culture and Trade Centre",
+  "Antalya Nekropol Müzesi": "Antalya Necropolis Museum", "Antalya Büyükşehir Belediyesi": "Antalya Metropolitan Municipality", "Haşim İşcan Kültür Merkezi": "Haşim İşcan Cultural Centre", "Kuyumcular Çarşısı": "Jewellers' Market",
+  "Müsellim Camii": "Müsellim Mosque", "Antalya Kültür Sanat": "Antalya Culture and Arts", "Murat Paşa Camii": "Murat Pasha Mosque", "Kaleiçi Müzesi": "Kaleiçi Museum", "Antalya Etnografya Müzesi": "Antalya Ethnography Museum",
+  "Antalya Mevlevihane Müzesi": "Antalya Mevlevi Lodge Museum", "Sultan Alaaddin Camii": "Sultan Alaaddin Mosque", "Andızlı Mezarlığı": "Andızlı Cemetery", "Atatürk Devlet Hastanesi": "Atatürk State Hospital",
+  "Antalya SGK İl Müdürlüğü": "Antalya Social Security Directorate", "Antalya Anadolu Lisesi": "Antalya Anatolian High School", "Süleyman Evcilmen Spor Salonu": "Süleyman Evcilmen Sports Hall",
+  "ASV Yaşam Hastanesi": "ASV Yaşam Hospital", "Laura AVM": "Laura Shopping Centre", "Türkan Şoray Kültür Merkezi": "Türkan Şoray Cultural Centre", "Metropol Çarşı": "Metropol Arcade",
+  "Antalya Koleji Lara Kampüsü": "Antalya Koleji Lara Campus", "ANFAŞ Fuar Merkezi": "ANFAŞ Antalya Expo Center", "Antalya Ticaret ve Sanayi Odası": "Antalya Chamber of Commerce and Industry",
+  "İzzet Doğan İş Merkezi": "İzzet Doğan Business Centre", "Hampton by Hilton": "Hampton by Hilton Antalya Airport", "Agora AVM": "Agora Antalya", "Antalya İl Emniyet Müdürlüğü": "Antalya Police Headquarters",
+  "Antalya Kütüphanesi": "Antalya Library", "Konyaaltı Devlet Hastanesi": "Konyaaltı State Hospital", "Olimpos Hastanesi": "Olimpos Private Hospital", "ASAT Su Arıza ve İtfaiye": "Fire Brigade and ASAT Water Repair Centre",
+  "Antalya Koleji Konyaaltı Kampüsü": "Antalya Koleji Konyaaltı Campus", "Okyanus Koleji": "Okyanus Koleji Konyaaltı",
 };
