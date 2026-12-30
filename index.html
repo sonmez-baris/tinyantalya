@@ -5,11 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>tinyantalya · İzometrik Antalya</title>
 <script>
-  // For a minute after a new version is out, a server may hand over a page and not yet have the files it asks for: then once more, a little later
-  addEventListener("error", e => {
+  // For a minute after a new version is out, a server may hand over a page and not have the files it asks for: then once more, a little later.
+  // Says whether the page will load again; src/main.ts asks for it, too, when a part that comes later is missing
+  let coming = false;
+  function again() {
     const n = Number(sessionStorage.getItem("again") ?? 0);
-    if (n < 8 && e.target instanceof Element && e.target.matches('script[src^="./assets/"], link[href^="./assets/"]')) { sessionStorage.setItem("again", n + 1); setTimeout(() => location.reload(), 4000 + n * 2000); }
-  }, true);
+    if (!coming && n < 8) { coming = true; sessionStorage.setItem("again", n + 1); setTimeout(() => location.reload(), 4000 + n * 2000); }
+    return coming;
+  }
+  addEventListener("error", e => { if (e.target instanceof Element && e.target.matches('script[src^="./assets/"], link[href^="./assets/"]')) again(); }, true);
   addEventListener("load", () => setTimeout(() => sessionStorage.removeItem("again"), 30000));
 </script>
 <meta name="description" content="Beydağları'ndan Kadriye'ye Antalya, açık harita verisinden tamamen kodla çizilmiş izometrik bir piksel haritası.">

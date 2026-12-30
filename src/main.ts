@@ -19,6 +19,7 @@ import { Pace } from "./pace.ts";
 import { Life } from "./life.ts";
 import type { Race } from "./race.ts";
 import { Relief } from "./relief.ts";
+import { Rides } from "./rides.ts";
 import { ROUTE_IDS, type RouteId } from "./routes.ts";
 import { fold, setupSearch } from "./search.ts";
 import { type Area, TileLayer } from "./tiles.ts";
@@ -66,14 +67,14 @@ async function start() {
   // the map comes first; what lies over it and what moves on it once it is on the screen, or has kept one waiting for long
   const { promise: shown, resolve: arrived } = Promise.withResolvers<void>();
   setTimeout(arrived, 5000);
-  let scene: { life: Life; waves: Waves; falls: Falls; wheel: Wheel; smoothed: TileLayer } | null = null;
+  let scene: { life: Life; waves: Waves; falls: Falls; wheel: Wheel; rides: Rides; smoothed: TileLayer } | null = null;
   const covered = shown.then(async () => { await clouds.paint(); lit.addChildAt(clouds.fill([0, 0, map.w, 0, map.w, map.h, 0, map.h]), 0); touch(); });
   const moving = covered.then(async () => {
-    const [life, waves, falls, wheel] = await Promise.all([Life.load(map, app.renderer), Waves.load(map), Falls.load(map), Wheel.load(map)]);
+    const [life, waves, falls, wheel, rides] = await Promise.all([Life.load(map, app.renderer), Waves.load(map), Falls.load(map), Wheel.load(map), Rides.load(map)]);
     const smoothed = new TileLayer(map, (l, k) => l === 0 && waves.patches.has(k) ? `waves/${k}.webp` : null, touch);   // covers the breakers drawn on the sea: these ones move
-    lit.addChild(smoothed.view, life.traffic, front.view, falls.ground, waves.view, falls.view, life.water, wheel.view); shining.addChild(wheel.glow);
+    lit.addChild(smoothed.view, life.traffic, front.view, falls.ground, rides.ground, waves.view, falls.view, life.water, wheel.view); shining.addChild(wheel.glow, rides.glow); world.addChildAt(rides.over, world.getChildIndex(shining));
     void loadRoutes(map.squash).then(r => life.open(r)).catch((e: unknown) => console.error(e));
-    scene = { life, waves, falls, wheel, smoothed }; touch(); return life;
+    scene = { life, waves, falls, wheel, rides, smoothed }; touch(); return life;
   });
   moving.catch((e: unknown) => console.error(e));   // a map where nothing moves is still a map
   app.stage.addChild(world);
@@ -483,8 +484,8 @@ async function start() {
     // a car shows only where the buildings and trees in front of it are loaded too
     if (lively && scene) scene.life.tick(dt, area, (x, y) => x > area.x0 && x < area.x1 && y > area.y0 && y < area.y1 && front.ready(0, `${Math.floor(x / map.tile)}_${Math.floor(y / map.tile)}`));
     if (scene) {
-      const { waves, falls, wheel } = scene;
-      if (lively) { waves.tick(dt, area, density, app.renderer); falls.tick(dt, area, density, app.renderer); } else waves.view.visible = falls.view.visible = falls.ground.visible = false;
+      const { waves, falls, wheel, rides } = scene;
+      if (lively) { waves.tick(dt, area, density, app.renderer); falls.tick(dt, area, density, app.renderer); rides.tick(dt, area, density, night, NIGHT.map(t => 1 + (t / 255 - 1) * night), app.renderer); } else { waves.view.visible = falls.view.visible = falls.ground.visible = false; rides.hide(); }
       wheel.tick(turning ? dt : 0, area, density, night, app.renderer);
     }
     if (drifting || changed) clouds.tick(drifting ? dt : 0, area);
@@ -501,7 +502,11 @@ async function start() {
   if (import.meta.env.PROD) watchVersion(() => airborne || racing || fighting);
 }
 
+declare const again: () => boolean;   // index.html
+let missing = false;
+addEventListener("vite:preloadError", () => { missing = true; });   // a part of this version that is no longer there, or not there yet
 start().catch((e: unknown) => {
   console.error(e);
-  const f = $("fail"); f.hidden = false; f.textContent = say("Harita açılamadı. Bağlantını denetleyip sayfayı yenile.", "The map couldn't be opened. Check your connection and reload the page.");
+  const f = $("fail"); f.hidden = false;
+  f.textContent = missing && again() ? say("Haritanın bir parçası gelmedi. Sayfa birazdan kendiliğinden yenilenecek.", "A part of the map didn't arrive. The page will reload by itself in a moment.") : say("Harita açılamadı. Bağlantını denetleyip sayfayı yenile.", "The map couldn't be opened. Check your connection and reload the page.");
 });
