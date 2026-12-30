@@ -34,7 +34,7 @@ The map runs from the Beydağları mountains in the west to the resort hotels of
 - **Drawn by code.** A TypeScript renderer paints every wall, roof, tree and wave. No image AI was used.
 - **Landmarks built by hand.** Kaleiçi, the Düden falls, the Expo grounds, the hotels of Kundu and Belek, The Land of Legends and many others each have code of their own, measured against satellite images and photographs.
 - **Rules fill the gaps.** Where the data is silent, seeded rules decide most storeys, roofs, trees, cars and people, so the city comes out the same every time.
-- **It moves.** Cars, trams, boats and gulls, breaking waves, running rivers, waterfalls and a turning Ferris wheel.
+- **It moves.** Cars, trams, boats and gulls, breaking waves, running rivers, waterfalls, fountains, a turning Ferris wheel, and the coasters, carousels, gondolas and wave pools of The Land of Legends.
 - **Day and night**, a tilt-shift blur as strong as one likes, a minimap, touch controls, and an interface in Turkish and English.
 
 ## Games
