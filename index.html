@@ -75,7 +75,7 @@
   <output id="flown"></output>
   <button id="faster" class="icon-btn" type="button" title="Hızlan (W)" aria-label="Hızlan (W)"><svg><use href="#i-plus"/></svg></button>
   <button id="land" class="land" type="button"><span lang="tr">Bitir</span><span lang="en">End</span></button>
-  <p><span lang="tr">←&nbsp;→&nbsp;dön, ↑&nbsp;↓&nbsp;yüksel&nbsp;ve&nbsp;alçal, W&nbsp;S&nbsp;hız, Q&nbsp;E&nbsp;takla, boşluk&nbsp;looping, C&nbsp;sıradaki&nbsp;uçak, V&nbsp;ses</span><span lang="en">←&nbsp;→&nbsp;turn, ↑&nbsp;↓&nbsp;climb&nbsp;and&nbsp;dive, W&nbsp;S&nbsp;speed, Q&nbsp;E&nbsp;roll, space&nbsp;loop, C&nbsp;next&nbsp;plane, V&nbsp;sound</span></p>
+  <p><span lang="tr">A&nbsp;D&nbsp;dön, W&nbsp;S&nbsp;hız, ↑&nbsp;↓&nbsp;yüksel&nbsp;ve&nbsp;alçal, ←&nbsp;→&nbsp;yat, boşluk&nbsp;looping, C&nbsp;sıradaki&nbsp;uçak, V&nbsp;ses</span><span lang="en">A&nbsp;D&nbsp;turn, W&nbsp;S&nbsp;speed, ↑&nbsp;↓&nbsp;climb&nbsp;and&nbsp;dive, ←&nbsp;→&nbsp;roll, space&nbsp;loop, C&nbsp;next&nbsp;plane, V&nbsp;sound</span></p>
   <div id="hangar" class="hangar" role="group" aria-label="Hangar" hidden>
     <fieldset><legend><span lang="tr">Uçak</span><span lang="en">Plane</span></legend><div class="models"></div></fieldset>
     <fieldset><legend><span lang="tr">Renk</span><span lang="en">Colour</span></legend><div class="colours"></div></fieldset>
@@ -107,6 +107,7 @@
   <dl>
     <div><dt><span lang="tr">Sen</span><span lang="en">You</span></dt><dd id="won"></dd></div>
     <div><dt><span lang="tr">Rakip</span><span lang="en">Rival</span></dt><dd id="lost"></dd></div>
+    <div id="sortieBox" hidden><dt><span lang="tr">Sorti</span><span lang="en">Sortie</span></dt><dd id="sortie"></dd></div>
     <div><dt><span lang="tr">Füze</span><span lang="en">Missiles</span></dt><dd id="missiles"></dd></div>
     <div><dt><span lang="tr">Flaşör</span><span lang="en">Flares</span></dt><dd id="flares"></dd></div>
   </dl>
@@ -114,13 +115,14 @@
     <div id="hull" class="gauge" role="meter" aria-valuemin="0" aria-valuemax="100"><span><span lang="tr">Gövde</span><span lang="en">Hull</span></span><i><b></b></i></div>
     <div id="heat" class="gauge" role="meter" aria-valuemin="0" aria-valuemax="100"><span><span lang="tr">Top ısısı</span><span lang="en">Gun heat</span></span><i><b></b></i></div>
   </div>
-  <p><span lang="tr">←&nbsp;→&nbsp;dön, ↑&nbsp;↓&nbsp;yüksel&nbsp;ve&nbsp;alçal, boşluk&nbsp;ateş, F&nbsp;füze, X&nbsp;flaşör, W&nbsp;S&nbsp;hız, Q&nbsp;E&nbsp;takla, C&nbsp;sıradaki&nbsp;uçak</span><span lang="en">←&nbsp;→&nbsp;turn, ↑&nbsp;↓&nbsp;climb&nbsp;and&nbsp;dive, space&nbsp;fire, F&nbsp;missile, X&nbsp;flares, W&nbsp;S&nbsp;speed, Q&nbsp;E&nbsp;roll, C&nbsp;next&nbsp;plane</span></p>
+  <p><span lang="tr">A&nbsp;D&nbsp;dön, W&nbsp;S&nbsp;hız, ↑&nbsp;↓&nbsp;yüksel&nbsp;ve&nbsp;alçal, ←&nbsp;→&nbsp;yat, boşluk&nbsp;ateş, E&nbsp;füze, Q&nbsp;flaşör, C&nbsp;sıradaki&nbsp;uçak</span><span lang="en">A&nbsp;D&nbsp;turn, W&nbsp;S&nbsp;speed, ↑&nbsp;↓&nbsp;climb&nbsp;and&nbsp;dive, ←&nbsp;→&nbsp;roll, space&nbsp;fire, E&nbsp;missile, Q&nbsp;flares, C&nbsp;next&nbsp;plane</span></p>
   <div id="jets" class="hangar three" role="group" aria-label="Savaş uçakları" hidden>
     <fieldset><legend><span lang="tr">Uçak</span><span lang="en">Plane</span></legend><div class="models"></div></fieldset>
     <fieldset><legend><span lang="tr">Renk</span><span lang="en">Colour</span></legend><div class="colours"></div></fieldset>
   </div>
 </div>
 <div id="foe" class="foe" aria-hidden="true" hidden><i></i><span></span><b><s></s></b></div>
+<div id="others" aria-hidden="true"></div>
 <div id="threat" class="foe threat" aria-hidden="true" hidden><i></i><span></span></div>
 <div id="warn" class="warn" role="status" hidden></div>
 <div id="radarBox" class="panel minimap circuit" hidden><canvas id="radar" aria-label="Radar"></canvas></div>
@@ -138,12 +140,22 @@
     <fieldset><legend><span lang="tr">Uçak</span><span lang="en">Plane</span></legend><div class="models"></div></fieldset>
     <fieldset><legend><span lang="tr">Renk</span><span lang="en">Colour</span></legend><div class="colours"></div></fieldset>
   </div>
+  <fieldset id="modes" class="modes"><legend><span lang="tr">Zorluk</span><span lang="en">Difficulty</span></legend>
+    <div class="routes">
+      <label><input type="radio" name="fight" value="normal"><b><span lang="tr">Normal</span><span lang="en">Normal</span></b><small><span lang="tr">Her sortide 1 uçak</span><span lang="en">1 plane in every sortie</span></small></label>
+      <label><input type="radio" name="fight" value="rising"><b><span lang="tr">Artan</span><span lang="en">Rising</span></b><small><span lang="tr">2, 3, 4, 5, sonra sonsuz</span><span lang="en">2, 3, 4, 5, then endless</span></small></label>
+    </div>
+  </fieldset>
   <dl class="own moves">
-    <dt><span lang="tr">Dön, yüksel, alçal</span><span lang="en">Turn, climb, dive</span></dt><dd>← → ↑ ↓</dd>
-    <dt><span lang="tr">Ateş</span><span lang="en">Fire</span></dt><dd><span lang="tr">boşluk</span><span lang="en">space</span></dd>
-    <dt><span lang="tr">Füze, flaşör</span><span lang="en">Missile, flares</span></dt><dd>F, X</dd>
+    <dt><span lang="tr">Dön</span><span lang="en">Turn</span></dt><dd>A, D</dd>
     <dt><span lang="tr">Hız</span><span lang="en">Speed</span></dt><dd>W, S</dd>
-    <dt><span lang="tr">Takla</span><span lang="en">Roll</span></dt><dd>Q, E</dd>
+    <dt><span lang="tr">Yüksel, alçal</span><span lang="en">Climb, dive</span></dt><dd>↑ ↓</dd>
+    <dt><span lang="tr">Yat</span><span lang="en">Roll</span></dt><dd>← →</dd>
+    <dt><span lang="tr">Sert dönüş</span><span lang="en">Hard turn</span></dt><dd><span lang="tr">90° yat, bırak, ↑ tut</span><span lang="en">roll 90°, let go, hold ↑</span></dd>
+    <dt><span lang="tr">Split-S (geri dön)</span><span lang="en">Split-S (turn back)</span></dt><dd><span lang="tr">ters dön, bırak, ↑ tut</span><span lang="en">roll 180°, let go, hold ↑</span></dd>
+    <dt><span lang="tr">Fıçı tonosu</span><span lang="en">Barrel roll</span></dt><dd><span lang="tr">← ya da → ile ↑ tut</span><span lang="en">hold ← or → with ↑</span></dd>
+    <dt><span lang="tr">Ateş</span><span lang="en">Fire</span></dt><dd><span lang="tr">boşluk</span><span lang="en">space</span></dd>
+    <dt><span lang="tr">Füze, flaşör</span><span lang="en">Missile, flares</span></dt><dd>E, Q</dd>
   </dl>
   <button id="engage" class="begin" type="button"><span lang="tr">Dalaşa başla</span><span lang="en">Start the fight</span></button>
 </section>
@@ -151,9 +163,9 @@
 <div id="circuitMap" class="panel minimap circuit" hidden><canvas id="circuit" aria-label="Pist"></canvas></div>
 <div id="stick" class="stick" role="group" aria-label="Uçuş kolu" hidden><i></i></div>
 <div id="tricks" class="tricks" role="group" aria-label="Hareketler" hidden>
-  <button id="rollLeft" type="button" title="Sola takla (Q)" aria-label="Sola takla (Q)"><svg><use href="#i-roll-left"/></svg></button>
+  <button id="rollLeft" type="button" title="Sola yat (←)" aria-label="Sola yat (←)"><svg><use href="#i-roll-left"/></svg></button>
   <button id="loop" type="button" title="Looping (boşluk)" aria-label="Looping (boşluk)"><svg><use href="#i-loop"/></svg></button>
-  <button id="rollRight" type="button" title="Sağa takla (E)" aria-label="Sağa takla (E)"><svg><use href="#i-roll-right"/></svg></button>
+  <button id="rollRight" type="button" title="Sağa yat (→)" aria-label="Sağa yat (→)"><svg><use href="#i-roll-right"/></svg></button>
 </div>
 
 <div id="trigger" class="tricks" role="group" aria-label="Silahlar" hidden>

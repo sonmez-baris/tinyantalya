@@ -42,7 +42,7 @@ The map runs from the Beydağları mountains in the west to the resort hotels of
 | Fly | Race | Dogfight |
 | --- | --- | --- |
 | ![A seaplane over the marina](src/banners/fly.webp) | ![A car on the circuit](src/banners/race.webp) | ![Two fighters in a dogfight](src/banners/duel.webp) |
-| Take a seaplane, biplane, jet or airliner over the city. | Drive laps against the clock, and your own ghost, on two circuits. | Fight an AI pilot with cannon, missiles and flares in a Kaan, F-16 or F-35. |
+| Take a seaplane, biplane, jet or airliner over the city. | Drive laps against the clock, and your own ghost, on two circuits. | Fight one AI pilot at a time, or up to five at once, with cannon, missiles and flares in a Kaan, F-16 or F-35. |
 
 Planes cast their shadows on roofs and hillsides, and pass behind whatever is taller than they are.
 
@@ -53,9 +53,10 @@ Planes cast their shadows on roofs and hillsides, and pass behind whatever is ta
 | --- | --- |
 | Map | arrows move, `+` `-` zoom, `/` search, `N` night, `M` minimap, `D` tilt-shift, `P` landmarks, `H` back to Kaleiçi |
 | Start a game | `F` fly, `R` race, `G` dogfight |
-| Flying | `←` `→` turn, `↑` `↓` climb and dive, `W` `S` speed, `Q` `E` roll, `Space` loop, `C` next plane, `V` sound |
+| Flying | `A` `D` turn, `W` `S` speed, `↑` `↓` climb and dive, `←` `→` roll, `Space` loop, `C` next plane, `V` sound |
 | Racing | `↑` gas, `↓` brake and reverse, `←` `→` steer, `Space` handbrake, `R` restart, `T` circuits, `C` next car |
-| Dogfight | `←` `→` turn, `↑` `↓` climb and dive, `Space` fire, `F` missile, `X` flares, `W` `S` speed, `Q` `E` roll, `C` next plane |
+| Dogfight | `A` `D` turn, `W` `S` speed, `↑` `↓` climb and dive, `←` `→` roll, `Space` fire, `E` missile, `Q` flares, `C` next plane |
+| Manoeuvres | hold `←` or `→` with `↑` for a barrel roll; let go on your side and `↑` turns hard; let go on your back and `↑` is a split-S, if you are high enough |
 
 </details>
 

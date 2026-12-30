@@ -1,7 +1,7 @@
 import { Application, Container } from "pixi.js";
 import { Clouds } from "./clouds.ts";
 import { known, setupChooser } from "./chooser.ts";
-import type { Dogfight } from "./dogfight.ts";
+import type { Dogfight, Mode } from "./dogfight.ts";
 import { type JetId, JETS } from "./hardstand.ts";
 import { radar } from "./radar.ts";
 import { circuitPlan } from "./circuit.ts";
@@ -31,16 +31,15 @@ const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getEleme
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const MAX = 3, NIGHT = [98, 118, 196], CLOUDS = [62, 76, 132];   // what the night leaves of the colours, on the ground and on the clouds
 const CLOSE = 0.3, NEAR = 0.6;   // the furthest one sees the map from while flying, and while racing
-const FOUGHT = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "w", "a", "s", "d", "q", "e"]);   // and of a fighter
-const DRIVEN = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "w", "a", "s", "d"]);   // the keys of a car
-const TRICKS: Record<string, Trick> = { q: "left", e: "right", " ": "loop" };   // by their keys
+const STEERED = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "w", "a", "s", "d"]);   // the keys of a plane, and of a car
+const TRICKS: Record<string, Trick> = { ArrowLeft: "left", ArrowRight: "right", " ": "loop" };   // what the buttons for these keys do when they are pressed with a key and cannot be held
 const FIRST = [21504, 6218];   // the zero point of the first drawing: positions in links are measured as if it were still there
 
 /** What was chosen in the settings, kept from one visit to the next. `judged`: whether this computer keeps up with the blur has been found out, or the blur was chosen by hand. `amount`: how strong the blur is, in percent. */
-interface Settings { mini: boolean; tilt: boolean; amount: number; judged: boolean; crash: boolean; sound: boolean; lang: Lang; plane: PlaneId; colour: number | null; car: CarId; paint: number | null; route: RouteId; jet: JetId; livery: number | null }
+interface Settings { mini: boolean; tilt: boolean; amount: number; judged: boolean; crash: boolean; sound: boolean; lang: Lang; plane: PlaneId; colour: number | null; car: CarId; paint: number | null; route: RouteId; jet: JetId; livery: number | null; fight: Mode }
 const STORE = "tinyantalya";
 function remembered(): Settings {
-  const plain: Settings = { mini: true, tilt: true, amount: 25, judged: false, crash: true, sound: true, lang: "tr", plane: "seaplane", colour: null, car: "t10x", paint: null, route: "campus", jet: "kaan", livery: null };
+  const plain: Settings = { mini: true, tilt: true, amount: 25, judged: false, crash: true, sound: true, lang: "tr", plane: "seaplane", colour: null, car: "t10x", paint: null, route: "campus", jet: "kaan", livery: null, fight: "normal" };
   try { const s = { ...plain, ...JSON.parse(localStorage.getItem(STORE) ?? "{}") as Partial<Settings> }; if (!known(PLANES, { id: s.plane, colour: s.colour })) Object.assign(s, { plane: plain.plane, colour: null }); if (!known(CARS, { id: s.car, colour: s.paint })) Object.assign(s, { car: plain.car, paint: null }); if (!known(JETS, { id: s.jet, colour: s.livery })) Object.assign(s, { jet: plain.jet, livery: null }); if (!ROUTE_IDS.includes(s.route)) s.route = plain.route; return s; } catch { return plain; }   // a browser may forbid storage
 }
 
@@ -151,6 +150,7 @@ async function start() {
   let round = 0;   // counts every game begun or left: what was being loaded for an earlier one comes too late
   const over = () => { round++; clamp(view); touch(); void relief?.then(r => { if (!airborne && !racing && !fighting) r.clear(); }, () => {}); };
   const hands = { turn: 0, climb: 0 };   // what the stick asks for; the keys are in `held`
+  const others = $("others");   // the signs over the rivals one doesn't aim at
   const takeOff = async (from: { x: number; y: number } = view) => {
     if (airborne) return;
     if (racing) quit(); if (fighting) leave();
@@ -165,7 +165,7 @@ async function start() {
   };
   const land = () => {
     airborne = false; hangar.show(false); plane?.craft.shadow.removeFromParent(); plane = null; air.removeChildren();
-    document.body.classList.remove("flying"); $("hud").hidden = $("stick").hidden = $("tricks").hidden = true; over();
+    document.body.classList.remove("flying"); $("hud").hidden = $("stick").hidden = $("tricks").hidden = $("warn").hidden = true; over();
   };
   let plan: ReturnType<typeof circuitPlan>;
   /** The figures and pedals of a race under way, or the board before it. */
@@ -216,12 +216,13 @@ async function start() {
     if (!duel) return;
     $("ready").hidden = true; squadron.show(false); held.clear(); tapped.clear();
     for (const id of ["duelHud", "radarBox"]) $(id).hidden = false;
-    $("stick").hidden = $("trigger").hidden = !coarse();
-    duel.sound = settings.sound; duel.begin(); jets.fill(); host.focus({ preventScroll: true });
+    $("stick").hidden = $("tricks").hidden = $("trigger").hidden = !coarse();
+    $("sortieBox").hidden = settings.fight === "normal";
+    duel.sound = settings.sound; duel.begin(settings.fight); jets.fill(); host.focus({ preventScroll: true });
   };
   const leave = () => {
     fighting = false; jets.show(false); squadron.show(false); if (duel) { duel.sound = false; duel.ground.removeFromParent(); duel = null; } air.removeChildren(); held.clear();
-    document.body.classList.remove("fighting"); for (const id of ["ready", "duelHud", "radarBox", "stick", "trigger", "foe", "threat", "warn", "call"]) $(id).hidden = true; over();
+    others.replaceChildren(); document.body.classList.remove("fighting"); for (const id of ["ready", "duelHud", "radarBox", "stick", "tricks", "trigger", "foe", "threat", "warn", "call"]) $(id).hidden = true; over();
   };
   const setNight = (on: boolean) => { dark = on; $("night").setAttribute("aria-pressed", String(on)); document.documentElement.dataset.theme = on ? "dark" : "light"; touch(); };
   if (matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.dataset.theme = "light";   // the map opens in daylight
@@ -238,7 +239,7 @@ async function start() {
     Object.assign(settings, change);
     try { localStorage.setItem(STORE, JSON.stringify(settings)); } catch { /* chosen for this visit only */ }
     $("minimap").hidden = !settings.mini;
-    for (const [name, value] of [["mini", settings.mini ? "on" : "off"], ["tilt", settings.tilt ? "on" : "off"], ["crash", settings.crash ? "on" : "off"], ["sound", settings.sound ? "on" : "off"], ["lang", settings.lang]]) document.querySelector<HTMLInputElement>(`.settings input[name="${name}"][value="${value}"]`)!.checked = true;
+    for (const [name, value] of [["mini", settings.mini ? "on" : "off"], ["tilt", settings.tilt ? "on" : "off"], ["crash", settings.crash ? "on" : "off"], ["sound", settings.sound ? "on" : "off"], ["lang", settings.lang], ["fight", settings.fight]]) document.querySelector<HTMLInputElement>(`:is(.settings, #modes) input[name="${name}"][value="${value}"]`)!.checked = true;
     { const s = $("strength") as HTMLInputElement; s.value = String(settings.amount); s.style.setProperty("--at", String((settings.amount - Number(s.min)) / (Number(s.max) - Number(s.min)))); }
     for (const id of ["sound", "duelSound"]) { $(id).setAttribute("aria-pressed", String(settings.sound)); $(id).querySelector("use")!.setAttribute("href", settings.sound ? "#i-sound" : "#i-mute"); }
     if (duel) duel.sound = settings.sound && !choosing() && !jets.open; if (race) race.sound = settings.sound && !board.open;
@@ -246,6 +247,7 @@ async function start() {
     touch();
   };
   $("settings").addEventListener("change", e => { const { name, value } = e.target as HTMLInputElement; apply(name === "lang" ? { lang: value as Lang } : { [name]: value === "on" }); });
+  $("modes").addEventListener("change", e => apply({ fight: (e.target as HTMLInputElement).value as Mode }));
   $("tilt").addEventListener("input", e => { const { type, value } = e.target as HTMLInputElement; apply({ judged: true, ...(type === "range" ? { tilt: true, amount: Number(value) } : { tilt: value === "on" }) }); });   // who sets its strength wants to see it
   const flown = () => ({ id: settings.plane, colour: settings.colour }), driven = () => ({ id: settings.car, colour: settings.paint }), armed = () => ({ id: settings.jet, colour: settings.livery });
   const hangar = setupChooser("hangar", PLANES, flown, p => { apply({ plane: p.id, colour: p.colour }); hangar.fill(); void flight?.then(f => f.wear(p), () => {}); }, (id, colour, wide, high) => plane?.portrait(id, colour, wide, high, app.renderer));
@@ -267,9 +269,9 @@ async function start() {
   $("race").onclick = () => { side(null); if (!racing) void toRace(); }; $("quit").onclick = $("boardClose").onclick = quit; $("begin").onclick = begin; $("toRoutes").onclick = toBoard; $("again").onclick = () => race?.start(); $("sound").onclick = $("duelSound").onclick = () => apply({ sound: !settings.sound });
   $("duel").onclick = () => { side(null); void toDuel(); }; $("leave").onclick = $("readyClose").onclick = leave; $("engage").onclick = engage;
   addEventListener("click", e => { if ((airborne || racing || fighting) && e.detail && (e.target as Element).closest("button, label")) host.focus({ preventScroll: true }); }, true);   // pressed with a pointer: the keys fly on
-  for (const [id, key] of [["slower", "s"], ["faster", "w"], ["rollLeft", "q"], ["loop", " "], ["rollRight", "e"]]) { $(id).addEventListener("pointerdown", () => { held.add(key); if (TRICKS[key]) plane?.craft.trick(TRICKS[key]); }); for (const end of ["pointerup", "pointerleave", "pointercancel"]) $(id).addEventListener(end, () => held.delete(key)); $(id).addEventListener("click", e => { if (e.detail || !plane) return; if (TRICKS[key]) plane.craft.trick(TRICKS[key]); else plane.craft.speed *= key === "w" ? 1.15 : 1 / 1.15; }); }   // held down, or pressed with a key
+  for (const [id, key] of [["slower", "s"], ["faster", "w"], ["rollLeft", "ArrowLeft"], ["loop", " "], ["rollRight", "ArrowRight"]]) { $(id).addEventListener("pointerdown", () => { held.add(key); if (key === " ") plane?.craft.trick("loop"); }); for (const end of ["pointerup", "pointerleave", "pointercancel"]) $(id).addEventListener(end, () => held.delete(key)); $(id).addEventListener("click", e => { const craft = plane?.craft ?? duel?.me; if (e.detail || !craft) return; if (TRICKS[key]) craft.trick(TRICKS[key]); else craft.speed *= key === "w" ? 1.15 : 1 / 1.15; }); }   // held down, or pressed with a key
   for (const [id, key] of [["padLeft", "ArrowLeft"], ["padRight", "ArrowRight"], ["padGas", "ArrowUp"], ["padBrake", "ArrowDown"], ["padSlide", " "], ["padFire", " "]]) { $(id).addEventListener("pointerdown", () => held.add(key)); for (const end of ["pointerup", "pointerleave", "pointercancel"]) $(id).addEventListener(end, () => held.delete(key)); }
-  for (const [id, key] of [["padMissile", "f"], ["padFlare", "x"]]) $(id).addEventListener("pointerdown", () => tapped.add(key));
+  for (const [id, key] of [["padMissile", "e"], ["padFlare", "q"]]) $(id).addEventListener("pointerdown", () => tapped.add(key));
   const stick = $("stick"), knob = stick.firstElementChild as HTMLElement;
   const push = (e: PointerEvent) => {
     const r = stick.getBoundingClientRect(), reach = r.width / 2, x = (e.clientX - r.left) / reach - 1, y = (e.clientY - r.top) / reach - 1, far = Math.max(1, Math.hypot(x, y));
@@ -282,14 +284,13 @@ async function start() {
   addEventListener("keydown", e => {
     if (e.metaKey || e.ctrlKey || e.altKey || document.querySelector("dialog[open]") || (e.target instanceof HTMLInputElement && (e.target.type === "text" || e.key.startsWith("Arrow")))) return;
     const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-    if (racing && !board.open && (DRIVEN.has(key) || (key === " " && !(e.target as Element).closest("button, input")))) { held.add(key); e.preventDefault(); }
-    else if (fighting && !choosing() && (key === "f" || key === "x")) { if (!e.repeat) tapped.add(key); }
-    else if (fighting && !choosing() && (FOUGHT.has(key) || (key === " " && !(e.target as Element).closest("button, input")))) { held.add(key); e.preventDefault(); }
-    else if (airborne && (e.key === "w" || e.key === "s")) held.add(e.key);
-    else if (airborne && TRICKS[e.key] && !(e.key === " " && (e.target as Element).closest("button, input"))) { held.add(e.key); plane?.craft.trick(TRICKS[e.key]); e.preventDefault(); }
+    if (racing && !board.open && (STEERED.has(key) || (key === " " && !(e.target as Element).closest("button, input")))) { held.add(key); e.preventDefault(); }
+    else if (fighting && !choosing() && (key === "e" || key === "q")) { if (!e.repeat) tapped.add(key); }
+    else if (fighting && !choosing() && (STEERED.has(key) || (key === " " && !(e.target as Element).closest("button, input")))) { held.add(key); e.preventDefault(); }
+    else if (airborne && (STEERED.has(key) || (key === " " && !(e.target as Element).closest("button, input")))) { held.add(key); if (key === " ") plane?.craft.trick("loop"); e.preventDefault(); }
     else if (e.key.startsWith("Arrow")) { held.add(e.key); goal = null; glide = null; touch(); e.preventDefault(); }
     else if (e.key === "+" || e.key === "=") zoomStep(1.6); else if (e.key === "-") zoomStep(1 / 1.6);
-    else if (e.key === "f") { if (airborne) land(); else void takeOff(); }
+    else if (e.key === "f") { if (airborne) land(); else if (!fighting || choosing()) void takeOff(); }
     else if (key === "r") { if (!e.repeat) void toRace(); }
     else if (key === "g") { if (!e.repeat) void toDuel(); }
     else if (e.key === "c" && (airborne || fighting || (racing && !board.open))) (racing ? garage : fighting ? jets : hangar).next();
@@ -371,33 +372,43 @@ async function start() {
   const sweep = radar($<HTMLCanvasElement>("radar"));
   const gauge = (id: string, v: number, bad: boolean) => { const g = $(id), p = String(Math.round(v * 100)); if (g.getAttribute("aria-valuenow") !== p) { g.setAttribute("aria-valuenow", p); g.querySelector("b")!.style.transform = `scaleX(${v})`; } g.classList.toggle("bad", bad); };
   /** Puts a sign over a map pixel, or at the edge of the screen with an arrow towards it. `always`: its text there too. */
-  const point = (id: string, px: [number, number], text: string, always: boolean) => {
-    const x = (px[0] - view.x) * view.s, y = (px[1] - view.y) * view.s, hw = innerWidth / 2 - 34, hh = innerHeight / 2 - 34, away = Math.abs(x) > hw || Math.abs(y) > hh, k = away ? Math.min(hw / Math.abs(x), hh / Math.abs(y)) : 1, sign = $(id), span = sign.children[1] as HTMLElement, said = away && !always ? "" : text;
+  const point = (sign: HTMLElement, px: [number, number], text: string, always: boolean) => {
+    const x = (px[0] - view.x) * view.s, y = (px[1] - view.y) * view.s, hw = innerWidth / 2 - 34, hh = innerHeight / 2 - 34, away = Math.abs(x) > hw || Math.abs(y) > hh, k = away ? Math.min(hw / Math.abs(x), hh / Math.abs(y)) : 1, span = sign.children[1] as HTMLElement, said = away && !always ? "" : text;
     sign.classList.toggle("away", away); sign.style.transform = `translate(${Math.round(innerWidth / 2 + x * k)}px, ${Math.round(innerHeight / 2 + y * k)}px)`;
     (sign.children[0] as HTMLElement).style.transform = away ? `rotate(${Math.atan2(y, x)}rad)` : "";
     if (span.textContent !== said) span.textContent = said;
   };
+  /** Tells the pilot something at the top of the screen, or nothing. `now`: it cannot wait. */
+  const caution = (text: string, now = false) => { const warn = $("warn"); if (warn.textContent !== text) warn.textContent = text; warn.hidden = !text; warn.classList.toggle("now", now); };
+  const shallow = () => say("Split-S için çok alçak, önce yüksel", "Too low for a split-S, climb first");
   const signs = (d: Dogfight) => {
-    const { me, him, foe, news } = d;
-    write("fought", me.broken ? say("Yeni uçak geliyor", "A new plane is coming") : `${Math.round(me.speed * 3.6)} ${say("km/sa", "km/h")} · ${Math.round(me.height)} m`); write("won", String(d.won)); write("lost", String(d.lost)); write("missiles", String(d.missiles)); write("flares", String(d.flares));
+    const { me, foe, foes, news } = d;
+    write("fought", me.broken ? say("Yeni uçak geliyor", "A new plane is coming") : `${Math.round(me.speed * 3.6)} ${say("km/sa", "km/h")} · ${Math.round(me.height)} m`); write("won", String(d.won)); write("lost", String(d.lost)); write("sortie", d.endless ? "∞" : String(d.sortie)); write("missiles", String(d.missiles)); write("flares", String(d.flares));
     gauge("hull", d.mine, d.mine < 0.35); gauge("heat", d.heat, d.jammed);
-    const told = news === "won" ? say("Rakip düştü", "Rival down") : news === "shot" ? say("Vuruldun", "Shot down") : news === "fooled" ? say("Füze flaşöre gitti", "The missile took the flare") : news === "stopped" ? say("Füze çarptı, kurtuldun", "The missile hit something, you got away") : news ? say("Çarptın", "You crashed") : "";
+    const told = news === "won" ? say("Rakip düştü", "Rival down") + (d.left && !d.endless ? say(`, ${d.left} kaldı`, `, ${d.left} left`) : "") : news === "sortie" ? (d.endless ? say("Sonsuz sorti: düşenin yerine yenisi gelir", "Endless sortie: a new one for each that falls") : say(`${d.sortie}. sorti: ${d.left} uçak`, `Sortie ${d.sortie}: ${d.left} planes`)) : news === "shot" ? say("Vuruldun", "Shot down") : news === "fooled" ? say("Füze flaşöre gitti", "The missile took the flare") : news === "stopped" ? say("Füze çarptı, kurtuldun", "The missile hit something, you got away") : news ? say("Çarptın", "You crashed") : "";
     if (told !== called) { called = told; $("call").hidden = !told; const small = document.createElement("small"); small.className = news && news !== "shot" && news !== "hit" ? "good" : ""; small.textContent = told; $("call").replaceChildren(small); }
-    sweep(me.heading, foe && { x: him.at[0] - me.at[0], y: him.at[1] - me.at[1], heading: him.heading }, d.flying);
-    const threat = d.threat, warn = $("warn"), alarm = threat ? (threat.loose ? say(coarse() ? "Füze! Flaşör at" : "Füze! X ile flaşör at", coarse() ? "Missile! Drop flares" : "Missile! Flares with X") : threat.until < Infinity ? say("Füze geliyor", "Missile coming") : say("Füze dönüyor", "Missile coming round")) : d.watched ? say("Rakip kilitleniyor", "Rival is locking on") : "";
-    if (warn.textContent !== alarm) { warn.textContent = alarm; warn.hidden = !alarm; } warn.classList.toggle("now", !!threat?.loose);
-    $("threat").hidden = !threat; if (threat) point("threat", threat.px, threat.until < Infinity ? `${threat.until.toFixed(1)} ${say("sn", "s")}` : "↻", true);
+    sweep(me.heading, foes, d.flying);
+    const threat = d.threat, alarm = threat ? (threat.loose ? say(coarse() ? "Füze! Flaşör at" : "Füze! Q ile flaşör at", coarse() ? "Missile! Drop flares" : "Missile! Flares with Q") : threat.until < Infinity ? say("Füze geliyor", "Missile coming") : say("Füze dönüyor", "Missile coming round")) : me.low ? shallow() : d.watched ? say("Rakip kilitleniyor", "Rival is locking on") : "";
+    caution(alarm, !!threat?.loose);
+    $("threat").hidden = !threat; if (threat) point($("threat"), threat.px, threat.until < Infinity ? `${threat.until.toFixed(1)} ${say("sn", "s")}` : "↻", true);
+    // those one doesn't aim at: only where they are and what is left of them
+    const rest = foes.filter(f => !f.aimed);
+    while (others.children.length < rest.length) { const sign = $("foe").cloneNode(true) as HTMLElement; sign.removeAttribute("id"); sign.classList.add("other"); others.append(sign); }
+    for (const [i, sign] of ([...others.children] as HTMLElement[]).entries()) { const f = rest[i]; sign.hidden = !f || me.broken; if (f) { point(sign, f.px, "", false); (sign.children[2].firstElementChild as HTMLElement).style.transform = `scaleX(${f.hull})`; } }
     $("foe").hidden = !foe || me.broken;
     if (!foe) return;
     const above = Math.round(foe.above / 5) * 5;
-    point("foe", foe.px, `${Math.round(foe.far / 10) * 10} m${Math.abs(above) < 10 ? "" : `\n${above > 0 ? "▲" : "▼"} ${Math.abs(above)} m`}`, false);
-    ($("foe").children[2].firstElementChild as HTMLElement).style.transform = `scaleX(${d.his})`;
+    point($("foe"), foe.px, `${Math.round(foe.far / 10) * 10} m${Math.abs(above) < 10 ? "" : `\n${above > 0 ? "▲" : "▼"} ${Math.abs(above)} m`}`, false);
+    ($("foe").children[2].firstElementChild as HTMLElement).style.transform = `scaleX(${foe.hull})`;
   };
 
   // ---- every frame --------------------------------------------------------------------------------------
   let before = performance.now(), saved = 0, moved = 0, whole = false, drawn = false, paused = false;   // whole: nothing on the screen is still on its way; drawn: so was the last frame; moved: when the picture last changed; paused: the fight stands still while one looks at the planes
   let pace: Pace | null = null;   // once the site has settled, until it is known whether to do without the blur
   moving.then(() => setTimeout(() => { if (!settings.judged) pace = new Pace(); }, 5000), () => {});
+  const on = (...keys: string[]) => Number(keys.some(k => held.has(k)));
+  /** What the pilot's hands do, in a flight and in a fight alike. */
+  const piloted = () => ({ turn: hands.turn || on("d") - on("a"), climb: hands.climb || on("ArrowUp") - on("ArrowDown"), throttle: on("w") - on("s"), roll: on("ArrowRight") - on("ArrowLeft") });
   const frame = (now: number) => {
     requestAnimationFrame(frame);
     const took = now - before, dt = Math.min(0.05, took / 1000); before = now;
@@ -413,24 +424,22 @@ async function start() {
       clamp(view); dirty = true;
     }
     if (plane) {
-      const axis = (more: string, less: string) => Number(held.has(more)) - Number(held.has(less));
       Object.assign(plane.craft, { fragile: settings.crash, heard: settings.sound, calm: calm.matches });
-      plane.fly(dt, { turn: hands.turn || axis("ArrowRight", "ArrowLeft"), climb: hands.climb || axis("ArrowUp", "ArrowDown"), throttle: axis("w", "s"), trick: TRICKS[["q", "e", " "].find(k => held.has(k)) ?? ""] ?? null }, (x, y) => clouds.way(x, y));
+      plane.fly(dt, { ...piloted(), trick: held.has(" ") ? "loop" : null }, (x, y) => clouds.way(x, y));
+      caution(plane.craft.low ? shallow() : "");
       const [x, y] = plane.middle, far = Math.hypot(x - view.x, y - view.y) * view.s > innerWidth * 2, k = far ? 1 : 1 - Math.exp(-dt * 3.5);
       view.s += (Math.max(CLOSE, view.s) - view.s) * (1 - Math.exp(-dt * 4)); view.x += (x - view.x) * k; view.y += (y - view.y) * k;
       const said = plane.fallen ? say("Yeni uçak geliyor", "A new plane is coming") : `${Math.round(plane.craft.speed * 3.6)} ${say("km/sa", "km/h")} · ${Math.round(plane.craft.height)} m`;
       if ($("flown").textContent !== said) $("flown").textContent = said;
       dirty = true;
     } else if (race) {
-      const on = (...keys: string[]) => Number(keys.some(k => held.has(k)));
       race.go(dt, { wheel: on("ArrowRight", "d") - on("ArrowLeft", "a"), gas: on("ArrowUp", "w"), brake: on("ArrowDown", "s"), slide: on(" ") });
       [view.x, view.y] = race.middle([(innerWidth * 0.26) / view.s, (innerHeight * 0.24) / view.s]);
       view.s = Math.max(NEAR, view.s); figures(race);
       dirty = true;
     } else if (duel) {
-      const on = (...keys: string[]) => Number(keys.some(k => held.has(k)));
       if (jets.open !== paused) { paused = jets.open; tapped.clear(); duel.sound = settings.sound && !choosing() && !paused; }
-      if (!paused) duel.go(dt, { turn: hands.turn || on("ArrowRight", "d") - on("ArrowLeft", "a"), climb: hands.climb || on("ArrowUp") - on("ArrowDown"), throttle: on("w") - on("s"), trick: held.has("q") ? "left" : held.has("e") ? "right" : null, fire: held.has(" "), missile: tapped.delete("f"), flare: tapped.delete("x") }, (x, y) => clouds.way(x, y), settings.crash, calm.matches);
+      if (!paused) duel.go(dt, { ...piloted(), trick: null, fire: held.has(" "), missile: tapped.delete("e"), flare: tapped.delete("q") }, (x, y) => clouds.way(x, y), settings.crash, calm.matches);
       const [x, y] = duel.middle([(innerWidth * 0.3) / view.s, (innerHeight * 0.28) / view.s]), k = Math.hypot(x - view.x, y - view.y) * view.s > innerWidth * 2 ? 1 : 1 - Math.exp(-dt * 4.5);
       view.s = Math.max(CLOSE, view.s); view.x += (x - view.x) * k; view.y += (y - view.y) * k; if (!choosing()) signs(duel);
       dirty = true;
